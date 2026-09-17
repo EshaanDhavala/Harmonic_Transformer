@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+venv/
+*.egg-info/
+
+# training artifacts
+checkpoints/
+*.ckpt
+runs/
+
+# raw dataset archives (extracted contents under data/raw/McGill-Billboard are committed;
+# the .tar.gz itself is redundant with that and not worth keeping in git history)
+data/raw/*.tar.gz
