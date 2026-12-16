@@ -1,0 +1,22 @@
+{
+ "entries": 890,
+ "distinct_songs": 739,
+ "title_groups": 729,
+ "vocab_size": 111,
+ "chord_changes": 71817,
+ "songs_with_key_change": 67,
+ "splits": {
+  "train": {
+   "songs": 518,
+   "chord_changes": 49034
+  },
+  "val": {
+   "songs": 111,
+   "chord_changes": 10836
+  },
+  "test": {
+   "songs": 110,
+   "chord_changes": 11947
+  }
+ }
+}
