@@ -1,0 +1,60 @@
+{
+ "unigram": {
+  "val_loss": 3.200476365220889,
+  "val_perplexity": 24.544219425225485,
+  "val_accuracy": 0.1952750092284976,
+  "settings": {
+   "k": [
+    0.5
+   ]
+  }
+ },
+ "bigram": {
+  "val_loss": 2.7199096197235577,
+  "val_perplexity": 15.178950305231993,
+  "val_accuracy": 0.30158730158730157,
+  "settings": {
+   "k": [
+    0.5,
+    50
+   ]
+  }
+ },
+ "trigram": {
+  "val_loss": 2.5900270737787867,
+  "val_perplexity": 13.330132495368773,
+  "val_accuracy": 0.325765965300849,
+  "settings": {
+   "k": [
+    0.5,
+    50,
+    50
+   ]
+  }
+ },
+ "copy": {
+  "val_loss": 1.880626243198393,
+  "val_perplexity": 6.557610235383581,
+  "val_accuracy": 0.5819490586932448,
+  "settings": {
+   "alpha": 0.55
+  }
+ },
+ "trigram + copy": {
+  "val_loss": 1.2663937299332697,
+  "val_perplexity": 3.5480342933098337,
+  "val_accuracy": 0.7409560723514211,
+  "settings": {
+   "alphas_by_match_length": [
+    0.33,
+    0.51,
+    0.62,
+    0.66,
+    0.7000000000000001,
+    0.77,
+    0.84,
+    0.87
+   ]
+  }
+ }
+}
