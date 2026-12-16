@@ -53,3 +53,21 @@ splits. Split: 70/15/15 by group, seed 20261216, listed in `data/splits.json`.
 V or V7 moving to any chord on I, in the same key. Minor v, Vsus and vii° are left out so the label
 stays textbook-narrow. Corpus "phrase" lines let us also mark cadences that close a phrase.
 Labels never reach the model; they only pick positions for the experiments.
+
+### 9. Baselines include a strong copier
+Unigram, bigram and trigram use count-weighted back-off, with the weights tuned on validation.
+"Copy" repeats whatever followed the current chord last time. A harder one was added: trigram plus
+a copy of what followed the longest matching recent run. On validation it reaches 74% accuracy
+against 33% for the trigram, so most of what is predictable in this data is repetition. Beating only
+the n-grams would say very little.
+
+### 10. Model
+Pre-norm decoder-only transformer. Own attention, positions, block. Two position encodings are
+implemented (rotary and scaled sinusoidal) and validation picks one. The output matrix is not tied to
+the embedding, so "reading V" and "predicting V" can be studied apart. Each head's contribution to
+the residual stream is computed separately, which lets a hook edit exactly one head. Padding is on
+the right, so the causal mask already hides it and no padding mask is needed.
+
+### 11. Whole songs as context
+Training windows are up to 256 chords and nearly every song fits. Short windows would hide the
+repetition that the controls need to see.
