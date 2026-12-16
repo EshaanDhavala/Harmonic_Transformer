@@ -40,6 +40,12 @@ A head counts as a cadence head only if it passes **all** of these on validation
 My guess before running: no head passes. The current chord is already in the residual stream at the
 position that predicts the next one, so V to I can be learned as a lookup without attention.
 
+### H1 positive control (experiment 04, `positive_control.py`)
+A "no head passes" answer is only worth something if the checks can find a real one. Plant one: make a
+last-layer head of seed 0 push I whenever the current chord is V.
+**Pass:** when the planted push adds 1 or 2 logits, the checks name exactly that head and no other. The
+smallest of 0.25, 0.5, 1 and 2 logits that is still found is reported as the sensitivity.
+
 ## H2. The finding holds across seeds (experiment 05)
 **Pass:** whatever H1 shows on seed 0 (a head that passes all six, or none) shows in at least 4 of 5 seeds.
 

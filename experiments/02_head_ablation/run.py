@@ -15,8 +15,7 @@ from src.interp.components import (heads, label, mean_ablate, mlps, random_shift
 RANDOM_DRAWS = 5
 
 
-def one_seed(seed: int, split: str) -> dict:
-    model, means, ev = common.model(seed), common.means(seed), common.events(split)
+def ablate_everything(model, means, ev) -> dict:
     sets = ev.sets()
     base_logits = ev.logits(model)
     base = ev.logit_difference(base_logits)
@@ -47,7 +46,8 @@ def one_seed(seed: int, split: str) -> dict:
 
 
 def main(split="val"):
-    result = {"split": split, "seeds": {s: one_seed(s, split) for s in common.SEEDS}}
+    result = {"split": split, "seeds": {s: ablate_everything(common.model(s), common.means(s), common.events(split))
+                                         for s in common.SEEDS}}
     common.save("02_head_ablation", split, result)
     for s, r in result["seeds"].items():
         print(f"seed {s}: LD at new cadences {r['baseline']['cadence_new']['mean']:.2f}")

@@ -14,8 +14,7 @@ from src.interp.components import heads, label, mlps                          # 
 from src.interp.pairs import Pairs, swap_current                              # noqa: E402
 
 
-def one_seed(seed: int, split: str) -> dict:
-    model, ev = common.model(seed), common.events(split)
+def patch_everything(model, ev) -> dict:
     edit = swap_current(ev, common.followers())
     sets = ev.sets()
     has_family = np.array([split_token(t) is not None for t in ev.current]) &                  np.array([split_token(t) is not None for t in ev.target])
@@ -36,7 +35,7 @@ def one_seed(seed: int, split: str) -> dict:
 
 
 def main(split="val"):
-    result = {"split": split, "seeds": {s: one_seed(s, split) for s in common.SEEDS}}
+    result = {"split": split, "seeds": {s: patch_everything(common.model(s), common.events(split)) for s in common.SEEDS}}
     common.save("03_patching", split, result)
     for s, r in result["seeds"].items():
         c = r["cadence_new"]
