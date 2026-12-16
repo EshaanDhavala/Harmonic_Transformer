@@ -2,9 +2,17 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import numpy as np
 
 N_BOOT = 10_000
+
+
+@lru_cache(maxsize=32)
+def _resamples(n_songs: int, n_boot: int, seed: int) -> np.ndarray:
+    """(n_boot, n_songs) how many times each song is drawn in each resample."""
+    return np.random.default_rng(seed).multinomial(n_songs, np.full(n_songs, 1 / n_songs), n_boot).astype(float)
 
 
 def _by_song(values, songs):
@@ -18,7 +26,7 @@ def _by_song(values, songs):
 def bootstrap_means(values, songs, n_boot: int = N_BOOT, seed: int = 0) -> np.ndarray:
     """Means over events after resampling whole songs with replacement."""
     _, sums, counts = _by_song(values, songs)
-    weights = np.random.default_rng(seed).multinomial(len(sums), np.full(len(sums), 1 / len(sums)), n_boot)
+    weights = _resamples(len(sums), n_boot, seed)
     return (weights @ sums) / (weights @ counts)
 
 
@@ -39,7 +47,7 @@ def summarise(values, songs, n_boot: int = N_BOOT, seed: int = 0) -> dict:
 def _aligned_boots(sets, n_boot, seed):
     """Bootstrap several event sets with the *same* resampled songs."""
     every = np.unique(np.concatenate([np.asarray(s) for _, s in sets]))
-    weights = np.random.default_rng(seed).multinomial(len(every), np.full(len(every), 1 / len(every)), n_boot)
+    weights = _resamples(len(every), n_boot, seed)
     out = []
     for values, songs in sets:
         index = np.searchsorted(every, np.asarray(songs))
