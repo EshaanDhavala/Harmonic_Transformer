@@ -32,6 +32,13 @@ def extract_song(path: Path):
         if len(parts) != 2:
             continue
         body = parts[1]
+        # Chords only live between the first and last "|". Text before it is a
+        # section label ("A, intro,") and text after is an instrument note
+        # ("(voice"); both can look chord-shaped to the regex ("A" is a valid root).
+        first, last = body.find("|"), body.rfind("|")
+        if first == -1 or first == last:
+            continue
+        body = body[first:last + 1]
         for tok in body.replace("|", " ").split():
             tok = tok.strip(",()")
             if not tok or tok in NON_CHORD_TOKENS:
