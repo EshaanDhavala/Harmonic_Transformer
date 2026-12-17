@@ -195,3 +195,11 @@ def test_collate_shifts_and_pads():
     x, y = collate([[BOS, 5, 6, 7], [BOS, 8]])
     assert x.tolist() == [[BOS, 5, 6], [BOS, PAD, PAD]]
     assert y.tolist() == [[5, 6, 7], [8, PAD, PAD]]
+
+
+def test_transposed_copies_keep_the_chord_types_and_the_steps_between_roots():
+    from src.data.dataset import transpose
+    from src.data.tokenizer import BOS, NAME_TO_ID
+    ids = [BOS, NAME_TO_ID["I"], NAME_TO_ID["V7"], NAME_TO_ID["N"]]
+    assert transpose(ids, 5) == [BOS, NAME_TO_ID["IV"], NAME_TO_ID["I7"], NAME_TO_ID["N"]]
+    assert transpose(transpose(ids, 5), 7) == ids

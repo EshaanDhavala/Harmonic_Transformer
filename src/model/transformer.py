@@ -33,6 +33,7 @@ class Config:
     dropout: float = 0.1
     position: str = "rotary"      # "rotary" or "sinusoidal"
     max_len: int = 512
+    embed_std: float = 0.2        # starting size of the token vectors; 0.02 stops copying from forming
 
     def to_dict(self):
         return asdict(self)
@@ -153,16 +154,20 @@ class ChordTransformer(nn.Module):
         self.token_embedding = nn.Embedding(cfg.vocab_size, cfg.d_model)
         if cfg.position == "sinusoidal":
             # scaled to the size of a freshly initialised token embedding, so it does not drown it
-            self.register_buffer("positions", 0.02 * math.sqrt(2) * sinusoidal_table(cfg.max_len, cfg.d_model),
+            self.register_buffer("positions", cfg.embed_std * math.sqrt(2) * sinusoidal_table(cfg.max_len, cfg.d_model),
                                  persistent=False)
         elif cfg.position != "rotary":
             raise ValueError(f"unknown position encoding {cfg.position!r}")
+        # added at every position of a transposed training copy; real songs never use it
+        self.transposed = nn.Parameter(torch.empty(cfg.d_model))
         self.embed = HookPoint()
         self.drop = nn.Dropout(cfg.dropout)
         self.blocks = nn.ModuleList(Block(cfg) for _ in range(cfg.n_layers))
         self.norm = nn.LayerNorm(cfg.d_model)
         self.unembed = nn.Linear(cfg.d_model, cfg.vocab_size, bias=False)   # not tied to the embedding
         self.apply(self._init)
+        nn.init.normal_(self.token_embedding.weight, std=cfg.embed_std)
+        nn.init.normal_(self.transposed, std=cfg.embed_std)
         for block in self.blocks:                            # GPT-2 style: shrink residual writes by depth
             for W in (block.attn.W_O, block.mlp.down):
                 nn.init.normal_(W.weight, std=0.02 / math.sqrt(2 * cfg.n_layers))
@@ -174,9 +179,14 @@ class ChordTransformer(nn.Module):
             if getattr(module, "bias", None) is not None:
                 nn.init.zeros_(module.bias)
 
-    def forward(self, tokens: torch.Tensor) -> torch.Tensor:
-        """tokens (B, T) -> logits (B, T, V). Padding is on the right, so the causal mask already hides it."""
+    def forward(self, tokens: torch.Tensor, transposed: torch.Tensor | None = None) -> torch.Tensor:
+        """tokens (B, T) -> logits (B, T, V). Padding is on the right, so the causal mask already hides it.
+
+        transposed: optional (B,) bool, used only in training, marking songs moved out of their key.
+        """
         x = self.token_embedding(tokens)
+        if transposed is not None:
+            x = x + transposed[:, None, None] * self.transposed
         if self.cfg.position == "sinusoidal":
             x = x + self.positions[:tokens.shape[1]]
         x = self.drop(self.embed(x))

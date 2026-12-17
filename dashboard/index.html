@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harmonic Transformer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap">
+  <h1>Harmonic Transformer</h1>
+  <p class="lead" id="lead"></p>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="step-title">
+    <h2 id="step-title">Step through a song</h2>
+    <div class="songs" id="songs" role="group" aria-label="Song"></div>
+
+    <div class="player">
+      <div class="bar">
+        <button id="prev" aria-label="Previous chord">Back</button>
+        <button id="next" aria-label="Next chord">Next</button>
+        <button id="play">Play</button>
+        <button id="jump">Next V to I</button>
+        <label class="sound"><input type="checkbox" id="sound" checked> Sound</label>
+        <span class="where" id="where" aria-live="polite"></span>
+      </div>
+      <div class="strip" id="strip"></div>
+      <p class="key" id="key"></p>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <h3>What it expects next</h3>
+        <div id="guess"></div>
+      </div>
+      <div class="panel">
+        <h3>What each part is doing here</h3>
+        <p class="note" id="parts-note"></p>
+        <div id="parts"></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="evidence-title">
+    <h2 id="evidence-title">The evidence</h2>
+    <div class="bar evidence-bar">
+      <div class="toggle" role="group" aria-label="Songs used">
+        <button data-split="val" aria-pressed="true">Validation songs</button>
+        <button data-split="test" aria-pressed="false">Locked test songs</button>
+      </div>
+      <p class="note" id="split-note"></p>
+    </div>
+    <div id="claims"></div>
+  </section>
+
+  <footer>
+    <p id="about"></p>
+  </footer>
+</main>
+<div class="tip" id="tip" role="status" hidden></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

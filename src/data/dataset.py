@@ -17,7 +17,7 @@ import torch
 
 from src.data.cadence import label_song
 from src.data.parser import load_corpus
-from src.data.tokenizer import BOS, PAD, VOCAB_SIZE, song_record
+from src.data.tokenizer import BOS, PAD, VOCAB_SIZE, song_record, split_token, token_id
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data/raw/McGill-Billboard"
@@ -112,16 +112,34 @@ def collate(sequences: list[list[int]]) -> tuple[torch.Tensor, torch.Tensor]:
     return x, y
 
 
-def train_batches(songs: list[dict], batch_size: int, max_len: int, rng: random.Random):
-    """One epoch: every song once, as a random window if it is longer than max_len."""
+def transpose(ids: list[int], steps: int) -> list[int]:
+    """Move every chord up by `steps` semitones against the tonic. Special tokens stay."""
+    out = []
+    for t in ids:
+        parts = split_token(t)
+        out.append(t if parts is None else token_id(parts[0] + steps, parts[1]))
+    return out
+
+
+def train_batches(songs: list[dict], batch_size: int, max_len: int, rng: random.Random, share_transposed: float = 0.0):
+    """One epoch: every song once, as a random window if it is longer than max_len.
+
+    A share of the songs is transposed by a random interval. Yields (x, y, transposed flags).
+    Songs of similar length share a batch, so little time goes into padding.
+    """
     windows = []
     for s in songs:
         ids = s["ids"]
         start = rng.randrange(max(1, len(ids) - max_len))
-        windows.append(ids[start:start + max_len + 1])
-    rng.shuffle(windows)
-    for i in range(0, len(windows), batch_size):
-        yield collate(windows[i:i + batch_size])
+        ids = ids[start:start + max_len + 1]
+        moved = rng.random() < share_transposed
+        windows.append((transpose(ids, rng.randrange(1, 12)) if moved else ids, moved))
+    windows.sort(key=lambda w: len(w[0]) + 20 * rng.random())
+    batches = [windows[i:i + batch_size] for i in range(0, len(windows), batch_size)]
+    rng.shuffle(batches)
+    for batch in batches:
+        x, y = collate([ids for ids, _ in batch])
+        yield x, y, torch.tensor([moved for _, moved in batch])
 
 
 if __name__ == "__main__":

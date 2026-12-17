@@ -57,8 +57,8 @@ def save_atomic(obj, path: Path):
     os.replace(tmp, path)
 
 
-def train(name: str, cfg: Config, seed: int, epochs: int = 60, lr: float = 1e-3, weight_decay: float = 0.05,
-          batch_size: int = 16, window: int = 256, warmup: int = 200, verbose: bool = True) -> dict:
+def train(name: str, cfg: Config, seed: int, epochs: int = 300, lr: float = 1e-3, weight_decay: float = 0.05,
+          batch_size: int = 16, window: int = 256, warmup: int = 200, share_transposed: float = 0.9, verbose: bool = True) -> dict:
     """Train on the train split, keep the epoch with the lowest validation loss."""
     folder = CHECKPOINTS / name
     folder.mkdir(parents=True, exist_ok=True)
@@ -84,10 +84,10 @@ def train(name: str, cfg: Config, seed: int, epochs: int = 60, lr: float = 1e-3,
         model.train()
         order = random.Random(f"{seed}-{epoch}")             # same batches again after a resume
         total = 0.0
-        for i, (x, y) in enumerate(train_batches(train_songs, batch_size, window, order)):
+        for i, (x, y, moved) in enumerate(train_batches(train_songs, batch_size, window, order, share_transposed)):
             for group in optimiser.param_groups:
                 group["lr"] = learning_rate(epoch * steps_per_epoch + i, lr, warmup, epochs * steps_per_epoch)
-            loss = token_loss(model(x), y)
+            loss = token_loss(model(x, moved), y)
             optimiser.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -109,7 +109,7 @@ def train(name: str, cfg: Config, seed: int, epochs: int = 60, lr: float = 1e-3,
     top = min(history, key=lambda h: h["val_loss"])
     result = {"name": name, "seed": seed, "config": cfg.to_dict(), "n_parameters": model.n_parameters(),
               "hyper": {"epochs": epochs, "lr": lr, "weight_decay": weight_decay, "batch_size": batch_size,
-                        "window": window, "warmup": warmup},
+                        "window": window, "warmup": warmup, "share_transposed": share_transposed},
               "best_epoch": top["epoch"], "val_loss": top["val_loss"], "val_accuracy": top["val_accuracy"],
               "history": history}
     done.write_text(json.dumps(result, indent=1))
@@ -134,7 +134,7 @@ if __name__ == "__main__":
     p.add_argument("--width", type=int, default=128)
     p.add_argument("--dropout", type=float, default=0.1)
     p.add_argument("--position", default="rotary")
-    p.add_argument("--epochs", type=int, default=60)
+    p.add_argument("--epochs", type=int, default=300)
     a = p.parse_args()
     train(a.name, Config(n_layers=a.layers, n_heads=a.heads, d_model=a.width, d_mlp=2 * a.width,
                          dropout=a.dropout, position=a.position), a.seed, epochs=a.epochs)

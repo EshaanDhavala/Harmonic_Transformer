@@ -95,6 +95,14 @@ def test_padding_does_not_change_the_answer():
     assert torch.allclose(model(a), model(padded)[:, :8], atol=1e-5)
 
 
+def test_transposed_flag_only_touches_flagged_songs():
+    model = tiny().eval()
+    a = random_tokens(2, 8)
+    plain, flagged = model(a), model(a, torch.tensor([False, True]))
+    assert torch.equal(plain[0], flagged[0])
+    assert not torch.allclose(plain[1], flagged[1])
+
+
 def test_learning_rate_schedule():
     assert learning_rate(0, 1.0, 10, 100) == pytest.approx(0.1)
     assert learning_rate(10, 1.0, 10, 100) == pytest.approx(1.0)

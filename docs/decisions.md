@@ -71,3 +71,30 @@ the right, so the causal mask already hides it and no padding mask is needed.
 ### 11. Whole songs as context
 Training windows are up to 256 chords and nearly every song fits. Short windows would hide the
 repetition that the controls need to see.
+
+### 12. The first training recipe did not work, and what fixed it
+The first sweep stalled near 2.0 validation loss at every size tried: better than the trigram (2.59) but
+far behind the trigram + copy baseline (1.27), and none of the models examined had a head that copies.
+Three checks located the problem, all on training and validation songs and all before any hypothesis was tested:
+- The baselines were recomputed independently and do not see the future.
+- The same model code learns near-perfect copying from random chords played twice, so it has no bug.
+- Two things stop copying from forming on the real songs. 518 songs are memorised before copying is
+  learned, and token vectors that start at GPT-2's size (0.02) are drowned out by what later layers write.
+
+Two changes, both kept:
+- Token vectors start at 0.2. The small size is meant for models that share input and output vectors.
+- In each epoch 90% of training songs are transposed by a random interval. A learned vector is added to
+  every chord of a transposed song, so the model can tell it is out of its key. Real songs get no such
+  vector, so the model we analyse has no extra part and no chord has to look elsewhere to find this out.
+
+Training went from 60 to 300 epochs because copying forms late. Taking either change away again is part of
+the sweep (`recipe` in `results/training.json`).
+Rejected: a special start marker for transposed songs (every chord would then need attention to know
+whether the key is real, which would bias the cadence test towards attention); artificial repeated
+sequences (that would plant the copying we want to ask about).
+What this costs: the model has practised moving patterns to other degrees, so it may lean less on V to I
+being special than a model trained on real keys alone. `docs/hypotheses.md` was not changed.
+
+### 13. Training on the CPU
+The models are small enough, and a rerun with the same number of threads gives the same numbers. Three
+runs at a time, two threads each.

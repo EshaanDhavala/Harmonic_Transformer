@@ -95,7 +95,9 @@ def export_song(song, index) -> dict:
     return {
         "id": song["song_id"], "title": song["title"], "artist": song["artist"], "year": info["chart_date"][:4],
         "tonic": NOTES[tokens[0]["tonic"]], "tonic_pc": tokens[0]["tonic"],
-        "chords": [{"name": token_name(t["id"]), "raw": t["label"], "section": t["section"], "beats": t["beats"],
+        # degree and family let the page play the chord
+        "chords": [{"name": token_name(t["id"]), "degree": (split_token(t["id"]) or (None, None))[0],
+                    "family": (split_token(t["id"]) or (None, None))[1], "raw": t["label"], "section": t["section"], "beats": t["beats"],
                     "phrase": t["phrase"]} for t in tokens],
         # attention[layer][head][i] = weights of position i over 0..i, position 0 being the start marker
         "attention": [[[r(cache[f"blocks.{l}.attn.pattern"][0, h, i, :i + 1]) for i in range(x.shape[1])]
