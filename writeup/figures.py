@@ -77,44 +77,31 @@ def every_head():
     finish(fig, "2_every_head")
 
 
-def patching():
-    """3. Share of the V to I answer brought back by each part."""
-    seeds = load("03_patching")["seeds"]
-    fig, ax = plt.subplots(figsize=(7, 2.4))
+def v_effect():
+    """3. V's own effect: who carries it, and what is left without attention or without MLPs."""
+    seeds = load("09_does_it_use_the_V")["seeds"]
+    fig, axes = plt.subplots(1, 2, figsize=(9, 2.4), sharey=True)
     for y, r in enumerate(seeds.values()):
-        for n, d in r["cadence_new"]["denoise"].items():
+        c, first = r["cadence_new"], y == 0
+        for n, d in c["restored"].items():
             if n.startswith("L"):
-                ax.plot(100 * d["mean"], y, "o", ms=5.5, color=MODEL, alpha=0.55, mec="none", label="one head" if y == 0 and n == "L0H0" else None)
-        dot(ax, r["cadence_new"]["denoise"]["all heads"], y, MODEL, "D", scale=100, label="all heads" if y == 0 else None, size=7)
-        dot(ax, r["cadence_new"]["denoise"]["all MLPs"], y, INK, "s", scale=100, label="all MLPs" if y == 0 else None, size=6.5)
-    ax.axvline(0, color=SOFT, lw=0.8)
-    ax.axvline(20, color=INK, lw=1, ls=(0, (3, 3)))
-    rows(ax, [f"seed {s}" for s in seeds])
-    ax.set_xlabel("share of the gap restored, % (dashed line: 20% pass mark for one head)")
-    ax.legend(loc="lower left", bbox_to_anchor=(0, 1), ncols=3, borderaxespad=0.2)
-    finish(fig, "3_patching")
-
-
-def without():
-    """4. What is left of V to I when all attention, or all MLPs, are removed."""
-    seeds = load("06_is_it_just_a_bigram")["seeds"]
-    fig, axes = plt.subplots(1, 2, figsize=(8, 2.2), sharey=True, sharex=True)
-    for ax, (key, title) in zip(axes, {"cadence_new": "First V to I in the song", "cadence_repeated": "V to I heard before"}.items()):
-        for y, r in enumerate(seeds.values()):
-            for part, color, marker, off in (("all heads", MODEL, "o", -0.13), ("all MLPs", INK, "s", 0.13)):
-                dot(ax, r["without"][part][key]["share_kept"], y + off, color, marker, scale=100,
-                    label={"all heads": "attention removed", "all MLPs": "MLPs removed"}[part] if y == 0 else None)
+                axes[0].plot(100 * d["mean"], y, "o", ms=5.5, color=MODEL, alpha=0.6, mec="none", label="each head" if first and n == "L0H0" else None)
+        dot(axes[0], c["restored"]["all heads"], y, MODEL, "D", hollow=True, scale=100, label="all heads" if first else None, size=7)
+        dot(axes[0], c["restored"]["all MLPs"], y, INK, "s", scale=100, label="all MLPs" if first else None)
+        dot(axes[1], c["kept_without"]["all heads"], y, MODEL, "D", hollow=True, scale=100, label="all attention removed" if first else None, size=7)
+        dot(axes[1], c["kept_without"]["all MLPs"], y, INK, "s", scale=100, label="all MLPs removed" if first else None)
+    for ax, mark in zip(axes, (20, 50)):
         ax.axvline(0, color=SOFT, lw=0.8)
-        ax.axvline(50, color=INK, lw=1, ls=(0, (3, 3)))
-        ax.set_title(title)
-        ax.set_xlabel("logit difference kept, %")
+        ax.axvline(mark, color=INK, lw=1, ls=(0, (3, 3)))
+        ax.legend(loc="lower left", bbox_to_anchor=(0, 1), ncols=3, borderaxespad=0.2, columnspacing=1, handletextpad=0.3)
+    axes[0].set_xlabel("share of V's effect restored by patching, % (dashed: 20%)")
+    axes[1].set_xlabel("share of V's effect left, % (dashed: 50%)")
     rows(axes[0], [f"seed {s}" for s in seeds])
-    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower right", bbox_to_anchor=(0.9, 0.98), ncols=2)
-    finish(fig, "4_without_attention")
+    finish(fig, "3_effect_of_V")
 
 
 def copying():
-    """5. What attention is for: the cost of removing the copying heads, and undoing an edited history."""
+    """4. What attention is for: the cost of removing the copying heads, and undoing an edited history."""
     seeds = {s: r for s, r in load("07_what_attention_does")["seeds"].items() if r["induction_heads"]}
     if not seeds:
         return
@@ -131,9 +118,9 @@ def copying():
     axes[0].set_xlabel("log probability lost without the copying heads")
     axes[1].set_xlabel("logit difference at a repeated V to I")
     rows(axes[0], [f"seed {s}" for s in seeds])
-    finish(fig, "5_copying")
+    finish(fig, "4_copying")
 
 
 def draw_all():
-    for draw in (models, every_head, patching, without, copying):
+    for draw in (models, every_head, v_effect, copying):
         draw()

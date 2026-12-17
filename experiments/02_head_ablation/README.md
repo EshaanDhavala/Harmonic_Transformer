@@ -11,5 +11,6 @@
 ## Outcome
 
 <!-- outcome -->
-Not run yet.
+**No head passes.** The largest drop is 13% (seed 1, L0H0) on validation and 8% on test. The validation one costs about as much at
+other new moves, so it is not about cadences.
 <!-- /outcome -->

@@ -21,7 +21,7 @@ from src.data.tokenizer import split_token, token_name                        # 
 from src.interp.components import heads, label, mean_ablate, mlps             # noqa: E402
 from src.interp.events import Events                                          # noqa: E402
 from src.interp.hooks import run_with_cache                                   # noqa: E402
-from src.interp.pairs import Pairs, swap_current                              # noqa: E402
+from src.interp.pairs import DegreePairs, swap_current                              # noqa: E402
 
 WINDOW, N_SONGS, SEED = 40, 6, 0
 NOTES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
@@ -57,27 +57,21 @@ def export_song(song, index) -> dict:
     logits, cache = run_with_cache(model, x)
     probs = logits[0].softmax(-1)
 
-    base = ev.logits(model)
-    ld = ev.logit_difference(base)
     groups = {label(c): [c] for c in heads(model) + mlps(model)}
     groups["all heads"], groups["all MLPs"] = heads(model), mlps(model)
-    ablated = {n: r(ev.logit_difference(ev.logits(model, mean_ablate(c, means)))) for n, c in groups.items()}
 
+    # the score from experiment 09: log-odds of the next chord's degree, leaving out the current chord's
+    # degree and the swapped-in chord's
     chord = np.array([split_token(a) is not None and split_token(b) is not None
                       for a, b in zip(ev.current, ev.target)])
-    pairs = Pairs(ev, chord, swap_current(ev, followers))
-    clean, corrupt = pairs.gap(model)
-    patched = {n: pairs.patched(model, c) for n, c in groups.items()}
-    swaps = {}
-    for k, e in enumerate(pairs.events):
-        x_row = k
-        for batch in pairs.batches:
-            if x_row < len(batch[2]):
-                new = int(batch[1][x_row, batch[2][x_row]])
-                break
-            x_row -= len(batch[2])
-        swaps[int(e)] = {"chord": token_name(new), "clean": r(clean[k]), "corrupt": r(corrupt[k]),
-                         "patched": {n: r(v[k]) for n, v in patched.items()}}
+    pairs = DegreePairs(ev, chord, swap_current(ev, followers))
+    clean, swapped = pairs.gap(model)
+    without = {n: pairs.gap(model, mean_ablate(c, means))[0] for n, c in groups.items()}
+    back = {n: pairs.patched(model, c) for n, c in groups.items()}
+    new_chord = [int(t) for _, z, last, *_ in pairs.batches for t in z[torch.arange(len(last)), last]]
+    parts = {int(e): {"chord": token_name(new_chord[k]), "score": r(clean[k]), "swapped": r(swapped[k]),
+                      "without": {n: r(v[k]) for n, v in without.items()}, "back": {n: r(v[k]) for n, v in back.items()}}
+             for k, e in enumerate(pairs.events)}
 
     steps = []
     for e in range(len(ev)):
@@ -88,9 +82,7 @@ def export_song(song, index) -> dict:
             "top": [[token_name(int(t)), r(v, 3), r(followers.prob(current, int(t)), 3)]
                     for v, t in zip(top.values, top.indices)],
             "truth": r(p[int(ev.target[e])], 3), "truth_bigram": r(ev.bigram[e], 3),
-            "rivals": [token_name(t) for t in ev.rivals[e]], "label": str(ev.label[e]),
-            "new": bool(not ev.earlier_same[e]), "ld": r(ld[e]),
-            "ablated": {n: v[e] for n, v in ablated.items()}, "swap": swaps.get(e)})
+            "label": str(ev.label[e]), "new": bool(not ev.earlier_same[e]), "parts": parts.get(e)})
     info = index[int(song["song_id"])]
     return {
         "id": song["song_id"], "title": song["title"], "artist": song["artist"], "year": info["chart_date"][:4],
@@ -113,8 +105,8 @@ def evidence() -> dict:
     """The summary numbers behind each claim, straight from results/."""
     out = {}
     for split in ("val", "test"):
-        ab, pa = common.load("02_head_ablation", split)["seeds"], common.load("03_patching", split)["seeds"]
-        verdict, big = common.load("04_is_it_a_cadence_head", split)["seeds"], common.load("06_is_it_just_a_bigram", split)
+        ab, use = common.load("02_head_ablation", split)["seeds"], common.load("09_does_it_use_the_V", split)["seeds"]
+        verdict = common.load("04_is_it_a_cadence_head", split)["seeds"]
         att, base = common.load("07_what_attention_does", split), common.load("01_model_vs_baselines", split)
         out[split] = {
             "baseline_ld": {s: round(v["baseline"]["cadence_new"]["mean"], 3) for s, v in ab.items()},
@@ -122,9 +114,10 @@ def evidence() -> dict:
                          for n, c in v["components"].items() if n.startswith("L")} for s, v in ab.items()},
             "cadence_heads": {s: v["cadence_heads"] for s, v in verdict.items()},
             "checks_passed": {s: {n: h["checks"] for n, h in v["heads"].items()} for s, v in verdict.items()},
-            "patch": {s: {n: slim(d) for n, d in v["cadence_new"]["denoise"].items()} for s, v in pa.items()},
-            "kept": {s: {p: {k: slim(v["without"][p][k]["share_kept"]) for k in ("cadence_new", "cadence_repeated")}
-                         for p in v["without"]} for s, v in big["seeds"].items()},
+            # the effect of V itself: its size, what each part restores, what is left without it
+            "effect": {s: slim(v["cadence_new"]["effect"]) for s, v in use.items()},
+            "restored": {s: {n: slim(d) for n, d in v["cadence_new"]["restored"].items()} for s, v in use.items()},
+            "left": {s: {n: slim(v["cadence_new"]["kept_without"][n]) for n in ("all heads", "all MLPs")} for s, v in use.items()},
             "induction": {s: v["induction_heads"] for s, v in att["seeds"].items()},
             "induction_score": {s: {n: round(a["induction"], 3) for n, a in v["attention"].items()}
                                 for s, v in att["seeds"].items()},

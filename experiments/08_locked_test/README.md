@@ -11,5 +11,5 @@
 ## Outcome
 
 <!-- outcome -->
-Not run yet.
+**All verdicts were the same as on validation.** Changed: none. Run once, on 2026-12-16.
 <!-- /outcome -->

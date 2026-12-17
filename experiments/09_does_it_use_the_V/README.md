@@ -18,5 +18,6 @@ Each in at least 4 of 5 seeds.
 ## Outcome
 
 <!-- outcome -->
-Not run yet.
+**The model uses V, no head carries it, and it does not need attention.** V effect 1.13 to 1.64 on validation and 0.95 to 1.68 on test. Best
+single head 19% [12%, 28%]; all MLPs 71% to 108%; left without attention 181% to 265%. The planted head was found.
 <!-- /outcome -->

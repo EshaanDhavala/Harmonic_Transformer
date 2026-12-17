@@ -49,7 +49,8 @@ button[aria-pressed="true"] { background: var(--ink); color: var(--page); border
 .swatch { display: inline-block; width: 13px; height: 13px; border-radius: 3px; vertical-align: -1.5px; margin-right: 5px; }
 .swatch.line { height: 3px; width: 18px; vertical-align: 4px; }
 
-.panels { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; margin-top: 14px; }
+.panels { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; margin-top: 14px; align-items: start; }
+.context { margin: 14px 0 0; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th { text-align: left; font-weight: 500; font-size: 13.5px; color: var(--soft); padding: 4px 6px; vertical-align: bottom; line-height: 1.25; }
 td { padding: 3px 6px; font-size: 15px; }

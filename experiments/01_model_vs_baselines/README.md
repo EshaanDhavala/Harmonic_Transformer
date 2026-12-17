@@ -11,5 +11,6 @@
 ## Outcome
 
 <!-- outcome -->
-Not run yet.
+**Passed.** Perplexity 2.94 on validation and 2.67 on test, against 13.33 and 11.94 for the trigram and 3.55 and
+3.04 for trigram + copy. It loses to the bigram on moves new to the song, and to trigram + copy on top guesses right.
 <!-- /outcome -->

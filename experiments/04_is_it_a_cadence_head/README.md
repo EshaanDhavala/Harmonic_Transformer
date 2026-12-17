@@ -11,5 +11,6 @@
 ## Outcome
 
 <!-- outcome -->
-Not run yet.
+**None.** 0 of 60 heads on validation and 0 of 60 on test. The planted head is found from
+0.5 logits up, and nothing else is.
 <!-- /outcome -->

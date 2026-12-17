@@ -22,6 +22,12 @@ interval below zero, and perplexity is at least 10% lower than the trigram's. Th
 copy" baseline is reported next to it whatever happens.
 If this fails, nothing below is run.
 
+<!-- outcome H0 -->
+**Outcome: passed for all five seeds.** Validation perplexity 2.94 against 15.18 (bigram), 13.33 (trigram) and 3.55
+(trigram + copy). Two things it does not win: top guesses right (72% against 74% for trigram + copy), and
+moves new to the song, where the bigram does better (30.68 against 38.53).
+<!-- /outcome H0 -->
+
 ## H1. One attention head detects the authentic cadence (experiments 02, 03, 04)
 A head counts as a cadence head only if it passes **all** of these on validation:
 - **A. Needed.** Mean ablation lowers LD on cadence_new, Holm-adjusted p < 0.05 over all heads, and the
@@ -40,19 +46,40 @@ A head counts as a cadence head only if it passes **all** of these on validation
 My guess before running: no head passes. The current chord is already in the residual stream at the
 position that predicts the next one, so V to I can be learned as a lookup without attention.
 
+<!-- outcome H1 -->
+**Outcome: no head passed, as I guessed.** 0 of 60 heads over five seeds; the most checks any head passed is
+3 of 6. Seed 0's largest drop was 3%, over all seeds 13% (seed 1, L0H0), which failed C. Check E turned out to be
+nearly empty, because swapping V barely moved LD. See H7.
+<!-- /outcome H1 -->
+
 ### H1 positive control (experiment 04, `positive_control.py`)
 A "no head passes" answer is only worth something if the checks can find a real one. Plant one: make a
 last-layer head of seed 0 push I whenever the current chord is V.
 **Pass:** when the planted push adds 1 or 2 logits, the checks name exactly that head and no other. The
 smallest of 0.25, 0.5, 1 and 2 logits that is still found is reported as the sensitivity.
 
+<!-- outcome H1 control -->
+**Outcome: passed.** The checks named the planted head (L2H0) and no other at 0.5, 1 and 2 logits, and missed it at 0.25.
+Sensitivity: 0.5 logits.
+<!-- /outcome H1 control -->
+
 ## H2. The finding holds across seeds (experiment 05)
 **Pass:** whatever H1 shows on seed 0 (a head that passes all six, or none) shows in at least 4 of 5 seeds.
+
+<!-- outcome H2 -->
+**Outcome: passed.** No cadence head in any of the five seeds.
+<!-- /outcome H2 -->
 
 ## H3. V to I does not need attention at all (experiment 06)
 Mean-ablate every head at once.
 **Pass:** at least 50% of LD on cadence_new survives, lower end of the interval above 50%, in at least
 4 of 5 seeds. As a contrast, the same is measured with every MLP ablated.
+
+<!-- outcome H3 -->
+**Outcome: passed on paper, but weak evidence.** 5 of 5 seeds; 73% to 103% of LD is left without attention. Removing
+every MLP also leaves 57% to 93%. LD mostly reflects how common I is, so this does not show a V to I lookup. H7c is
+the version that does.
+<!-- /outcome H3 -->
 
 ## H4. The model knows more about V to I than a bigram does (experiment 06)
 Two ways to fail to reduce to the bigram, tested separately:
@@ -63,6 +90,14 @@ Two ways to fail to reduce to the bigram, tested separately:
   **Pass:** the mean change is above zero with its whole interval and is at least 10% of the change from
   swapping V itself, in at least 4 of 5 seeds.
 
+<!-- outcome H4 -->
+**Outcome: H4a passed (5 of 5), H4b failed (1 of 5).** AUC 0.80 to 0.84 against 0.69 for the trigram. A check added
+afterwards, on validation only, suggests H4a is copying: on the first V of a song the model gets 0.69 to 0.78 against
+0.74, so no advantage. Where an earlier V had gone somewhere else it gets 0.78 to 0.81 against 0.70, and
+0.66 to 0.74 without the copying heads. The chord before V had no consistent effect, so nothing here shows that the model
+knows more about V to I than chord-pair counts do.
+<!-- /outcome H4 -->
+
 ## H5. What attention does instead is copying (experiment 07)
 - **H5a.** Every seed has at least one induction head: on random chord sequences played twice it puts
   at least 0.3 of its attention, on average, on the chord that followed the current one last time.
@@ -72,9 +107,20 @@ Two ways to fail to reduce to the bigram, tested separately:
   repeated cadence, and patching only the induction heads back restores at least 50% of the loss, in at
   least 4 of 5 seeds.
 
+<!-- outcome H5 -->
+**Outcome: all three passed, 5 of 5 seeds each.** The copying heads are the four middle-layer heads every time. Removing them costs
+0.86 to 0.93 log probability on moves heard before and improves new moves by 0.44 to 0.51. Changing earlier V endings takes LD
+from 5.19 down to 0.39, and those heads restore 88% to 93%.
+<!-- /outcome H5 -->
+
 ## H6. Final confirmation on the locked test songs (experiment 08)
 Run once, with code and choices frozen. **Pass:** every claim the write-up makes from validation gets the
 same verdict on the test songs. Any that does not is reported as not confirmed.
+
+<!-- outcome H6 -->
+**Outcome: passed.** Run once on 2026-12-16, together with H7. Every verdict was the same on the test songs. H5a uses random chords,
+so it could not have changed.
+<!-- /outcome H6 -->
 
 ---
 
@@ -103,3 +149,10 @@ never follows itself in this data, which would create a gap that has nothing to 
 - **Positive control.** The head planted at 1 logit in seed 0 is named by H7b, and no other.
 
 My guess before running: H7a passes, H7b fails, H7c passes.
+
+<!-- outcome H7 -->
+**Outcome: as I guessed. H7a passed (5 of 5), H7b failed (0 of 5), H7c passed (5 of 5).** The planted head was found. V's effect is
+1.13 to 1.64 (at other new moves the same swap gives 0.83 to 1.06). The best single head restores 19% [12%, 28%]
+(seed 4, L0H0), all MLPs together 71% to 108%. Without any attention 181% to 265% of the effect is left, without
+any MLP 23% to 53%. The test songs gave the same verdicts, with an effect of 0.95 to 1.68.
+<!-- /outcome H7 -->

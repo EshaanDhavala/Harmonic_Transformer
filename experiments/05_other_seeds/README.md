@@ -11,5 +11,5 @@
 ## Outcome
 
 <!-- outcome -->
-Not run yet.
+**Passed.** All five models give the same answer: no cadence head.
 <!-- /outcome -->

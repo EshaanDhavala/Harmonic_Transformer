@@ -2,7 +2,7 @@ PY ?= python3
 
 .PHONY: all test data baselines train experiments test-songs report dashboard clean
 
-# everything from the raw annotations to the paper (about 1-2 hours on an M3 CPU, mostly `train`)
+# everything from the raw annotations to the paper (about 3 hours on an M3 CPU, mostly `train`)
 all: data baselines train experiments test-songs report dashboard
 
 test:

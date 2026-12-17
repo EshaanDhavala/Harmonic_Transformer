@@ -15,11 +15,11 @@ MINUS = "\u2212"
 
 
 def f(x, digits=2) -> str:
-    return f"{x:.{digits}f}".replace("-", MINUS)
+    return f"{round(x, digits) + 0.0:.{digits}f}".replace("-", MINUS)
 
 
 def pct(x, digits=0) -> str:
-    return f"{100 * x:.{digits}f}%".replace("-", MINUS)
+    return f"{round(100 * x, digits) + 0.0:.{digits}f}%".replace("-", MINUS)
 
 
 def span(values, show) -> str:
@@ -121,11 +121,35 @@ def split_numbers(split: str) -> dict:
         cost = [r["cost_of_removing_induction_heads"] for r in have]
         v["copy_cost_heard_range"] = span([c["repeated"]["mean"] for c in cost], f)
         v["copy_cost_new_range"] = span([c["new"]["mean"] for c in cost], f)
+        v["copy_gain_new_range"] = span([-c["new"]["mean"] for c in cost], f)
         v["history_clean_range"] = span([r["edit_history"]["clean"]["mean"] for r in have], f)
         v["history_corrupt_range"] = span([r["edit_history"]["corrupt"]["mean"] for r in have], f)
+        for k in ("clean", "corrupt"):
+            v[f"history_{k}_mean"] = f(sum(r["edit_history"][k]["mean"] for r in have) / len(have))
         v["history_restored_range"] = span([r["edit_history"]["restored"]["induction heads"]["mean"] for r in have], pct)
         v["history_restored_all_range"] = span([r["edit_history"]["restored"]["all heads"]["mean"] for r in have], pct)
         v["n_history_pairs"] = have[0]["edit_history"]["pairs"]
+    v["n_induction_heads"] = sum(len(r["induction_heads"]) for r in seeds)
+    v["n_middle_induction"] = sum(h.startswith("L1") for r in seeds for h in r["induction_heads"])
+
+    follow = load("09_does_it_use_the_V", split)
+    seeds = follow["seeds"].values()
+    for h, r in follow["verdict"].items():
+        v[h], v[f"{h}_seeds"] = yes(r["passed"]), of_five(r["per_seed"])
+    at = lambda name, key, part=None: [r[name][key][part]["mean"] if part else r[name][key]["mean"] for r in seeds]
+    v["V_effect_range"], v["V_effect_control_range"] = span(at("cadence_new", "effect"), f), span(at("control_new", "effect"), f)
+    v["V_effect_lowest_end"] = f(min(r["cadence_new"]["effect"]["low"] for r in seeds))
+    for part, key in (("all heads", "heads"), ("all MLPs", "mlps"), ("MLP0", "mlp0"), ("MLP1", "mlp1"), ("MLP2", "mlp2")):
+        v[f"V_restored_{key}_range"] = span(at("cadence_new", "restored", part), pct)
+        v[f"V_kept_no_{key}_range"] = span(at("cadence_new", "kept_without", part), pct)
+    v["V_kept_no_heads_lowest_end"] = pct(min(r["cadence_new"]["kept_without"]["all heads"]["low"] for r in seeds))
+    rows = [(s, n, r["cadence_new"]["restored"][n]) for s, r in follow["seeds"].items() for n in r["heads"]]
+    s, n, d = max(rows, key=lambda x: x[2]["mean"])
+    v |= {"V_best_head": f"seed {s}, {n}", "V_best_head_restored": interval(d, pct)}
+    v["V_second_head_restored"] = pct(sorted(x[2]["mean"] for x in rows)[-2])
+    v["n_V_heads"] = sum(len(r["carriers"]) for r in seeds)
+    if "positive_control" in follow:
+        v["V_control"], v["V_control_restored"] = yes(follow["positive_control"]["passed"]), pct(follow["positive_control"]["restored"]["mean"])
     return v
 
 
@@ -146,12 +170,21 @@ def numbers() -> dict:
           "val_loss_range": span([r["val_loss"] for r in finals], f),
           "recipe_full": f(recipe["full recipe"]), "recipe_small_embed": f(recipe["small embeddings"]),
           "recipe_no_transpose": f(recipe["no transposed songs"]),
-          "recipe_neither": f(recipe["small embeddings, no transposed songs"])}
+          "recipe_neither": f(recipe["small embeddings, no transposed songs"]),
+          "copying_epoch": training["recipe_epoch_below_1.5"]["full recipe"],
+          "copying_epoch_small_embed": training["recipe_epoch_below_1.5"]["small embeddings"],
+          "repeat_on_tempo": pct(repeat["share_on_tempo_expanded"]), "repeat_songs": repeat["songs"]}
     v["planted_head"], v["positive_control"] = control["planted_head"], yes(control["passed"])
     hit = [float(s) for s, r in control["sizes"].items() if r["found"] == [control["planted_head"]]]
     v["smallest_found"] = f"{min(hit):g}" if hit else "none"
     v["planted_baseline"] = f(control["baseline_LD"])
     v |= split_numbers("val")
+    first = json.loads((ROOT / "results/06_first_V_check.json").read_text())
+    for name, key in (("first V in the song", "first"), ("V heard before, never to I", "later")):
+        row, runs = first[name], first[name]["seeds"].values()
+        v |= {f"{key}_events": row["events"], f"{key}_resolving": row["resolving"], f"{key}_auc_tri": f(row["trigram"]),
+              f"{key}_auc_model_range": span([r["model"] for r in runs], f),
+              f"{key}_auc_cut_range": span([r["without copying heads"] for r in runs], f)}
     if (ROOT / "results/test/08_locked_test.json").exists():
         v |= {f"t_{k}": x for k, x in split_numbers("test").items()}
         locked = json.loads((ROOT / "results/test/08_locked_test.json").read_text())

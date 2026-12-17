@@ -11,5 +11,7 @@
 ## Outcome
 
 <!-- outcome -->
-Not run yet.
+**H3 passed, H4a passed, H4b failed, and both passes need care.** The logit difference that survives without attention is mostly "I is common".
+The edge in H4a (0.80 to 0.84 against 0.69) disappears on the first V of a song (0.69 to 0.78 against 0.74), so it is
+probably copying. That check is `first_V_check.py`, added afterwards.
 <!-- /outcome -->

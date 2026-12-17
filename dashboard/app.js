@@ -8,7 +8,7 @@ const el = (tag, props = {}, ...kids) => {
 };
 const pct = x => `${Math.round(100 * x)}%`;
 const signed = x => (x >= 0 ? "+" : "\u2212") + Math.abs(x).toFixed(2);
-const num = x => (x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(2);
+const num = x => (x <= -0.005 ? "\u2212" : "") + Math.abs(x).toFixed(2);
 
 /* ---------- tooltip: hover, focus or tap anything with a data-tip ---------- */
 const tip = $("tip");
@@ -99,7 +99,8 @@ function drawGuess() {
   }));
   $("guess").replaceChildren(el("p", { className: "legend" },
     el("span", {}, el("i", { className: "swatch", style: "background:var(--model)" }), "transformer"),
-    el("span", {}, el("i", { className: "swatch", style: "background:var(--other)" }), "chord-pair counts (bigram)")), t);
+    el("span", {}, el("i", { className: "swatch", style: "background:var(--other)" }), "chord-pair counts (bigram)")), t,
+    el("p", { className: "note context", textContent: step.new ? "This move is new to the song, so there is nothing to copy yet." : "The song has made this move before, so the model can copy it." }));
 }
 
 function spark(value, max, color, text) {   // a bar from a centre line, for one table cell
@@ -113,23 +114,25 @@ function spark(value, max, color, text) {   // a bar from a centre line, for one
 }
 
 function drawParts() {
-  const step = song().steps[state.step], now = song().chords[state.step].name, next = song().chords[state.step + 1].name;
-  const names = ["all heads", "all MLPs", ...heads, ...mlps];
-  const lost = n => step.ld - step.ablated[n];
-  const swap = step.swap, gap = swap ? swap.clean - swap.corrupt : 0, usable = swap && Math.abs(gap) >= 0.5;
-  const back = n => (swap.patched[n] - swap.corrupt) / gap;
+  const now = song().chords[state.step].name, next = song().chords[state.step + 1].name, p = song().steps[state.step].parts;
+  if (!p) {
+    $("parts-note").textContent = "No test here: one of the two chords is not a real chord, or no fair swap exists.";
+    return $("parts").replaceChildren();
+  }
+  const names = ["all heads", "all MLPs", ...heads, ...mlps], gap = p.score - p.swapped, usable = gap >= 0.5;
+  const lost = n => p.score - p.without[n], back = n => (p.back[n] - p.swapped) / gap;
   const maxLost = Math.max(0.5, ...names.map(n => Math.abs(lost(n))));
-  $("parts-note").textContent = `The score is how far ${next} (what came next) is ahead of ${step.rivals.join(", ")}: ${num(step.ld)} here. `
-    + (usable ? `With ${now} swapped for ${swap.chord} it is ${num(swap.corrupt)}.` : "Swapping the current chord barely moves it here, so the last column is empty.");
+  $("parts-note").textContent = `Score: the log-odds that ${next} or a chord on the same step of the scale comes next. Here it is ${num(p.score)}, and with ${now} swapped for ${p.chord} it is ${num(p.swapped)}. `
+    + (usable ? "" : `So ${now} hardly helps here, and the last column is empty.`);
   const head = el("tr", {}, el("th", { textContent: "Part" }), el("th", { textContent: "Score lost when removed" }),
-    el("th", { textContent: `Share recovered when put back after the swap` }));
+    el("th", { textContent: "Share recovered when put back after the swap" }));
   const rows = names.map(n => {
-    const isHead = n[0] === "L", total = n.startsWith("all"), color = isHead || n === "all heads" ? "model" : "other";
-    const name = isHead ? el("button", { textContent: n, onclick: () => { state.part = n; draw(); } }) : el("span", { className: "fixed", textContent: n === "all MLPs" ? "all MLPs" : n });
+    const isHead = n[0] === "L", color = isHead || n === "all heads" ? "model" : "other";
+    const name = isHead ? el("button", { textContent: n, onclick: () => { state.part = n; draw(); } }) : el("span", { className: "fixed", textContent: n });
     if (isHead) { name.setAttribute("aria-pressed", String(n === state.part)); name.dataset.tip = "Show where this head looks"; }
-    const r = el("tr", { className: total ? "total" : "" }, el("td", { className: "name" }, name),
-      spark(lost(n), maxLost, color, `Without ${n}: score ${num(step.ablated[n])}\n(${signed(-lost(n))})`),
-      usable ? spark(back(n), 1, color, `${n} copied back: score ${num(swap.patched[n])}\n${pct(back(n))} of the gap recovered`) : el("td"));
+    const r = el("tr", { className: n.startsWith("all") ? "total" : "" }, el("td", { className: "name" }, name),
+      spark(lost(n), maxLost, color, `Without ${n}: score ${num(p.without[n])}\n(${signed(-lost(n))})`),
+      usable ? spark(back(n), 1, color, `${n} put back: score ${num(p.back[n])}\n${pc(back(n))} of the gap recovered`) : el("td"));
     if (n === "all MLPs" || n === heads.at(-1)) r.classList.add("gap");
     return r;
   });
@@ -227,7 +230,8 @@ const SUBSETS = { all: "All chords", "move is new to the song": "New moves", "mo
 
 const CLAIMS = [
   {
-    title: "PLACEHOLDER model", text: () => "",
+    title: "The model predicts well, mostly by remembering the song",
+    text: E => `Perplexity is ${E.models["transformer (5 seeds)"].all.perplexity.toFixed(2)}, against ${E.models.trigram.all.perplexity.toFixed(2)} for a trigram and ${E.models["trigram + copy"].all.perplexity.toFixed(2)} for a trigram that also copies (lower is better). The copying rule still gets more top guesses right, and on moves new to the song counting chord pairs does better.`,
     legend: [["model", "moves heard earlier in the song"], ["other", "moves new to the song"]],
     chart(E, width) {
       return dotRows(width, {
@@ -240,7 +244,12 @@ const CLAIMS = [
       Object.entries(MODELS).map(([k, label]) => [label, ...Object.keys(SUBSETS).flatMap(s => [pc(E.models[k][s].accuracy), E.models[k][s].perplexity.toFixed(2)])])),
   },
   {
-    title: "PLACEHOLDER heads", text: () => "",
+    title: "No attention head detects V to I",
+    text: E => {
+      const heads = seeds().flatMap(s => Object.values(E.checks_passed[s])), passed = seeds().flatMap(s => E.cadence_heads[s]).length;
+      const lost = seeds().flatMap(s => Object.values(E.drop[s]).map(d => d.cadence_new.mean / E.baseline_ld[s]));
+      return `A head had to pass six checks. ${passed} of ${heads.length} did. Removing a head takes away at most ${pc(Math.max(...lost))} of the lead that I has over IV, vi and ii, and a real cadence head should cost more at V to I than elsewhere. A fake one planted in the model was found.`;
+    },
     legend: [["cadence", "one head, at new V to I"], ["other", "the same head, at other new moves"]],
     chart(E, width) {
       const all = seeds().flatMap(s => Object.values(E.drop[s]).flatMap(d => [d.cadence_new.mean, d.control_new.mean].map(v => v / E.baseline_ld[s])));
@@ -248,30 +257,38 @@ const CLAIMS = [
       const step = high - low > 1 ? .5 : high - low > .6 ? .2 : .1, ticks = [];
       for (let t = Math.ceil(low / step) * step; t <= high + 1e-9; t += step) ticks.push(Math.abs(t) < 1e-9 ? 0 : t);
       return dotRows(width, {
-        domain: [low, high], ticks, format: pc, axis: "share of the score lost when the head is removed", mark: .1, markText: "pass mark, 10%",
-        rows: seeds().map(s => ({ label: `Model ${+s + 1}`, points: ["control_new", "cadence_new"].flatMap(k => Object.entries(E.drop[s]).map(([n, d]) => ({
+        domain: [low, high], ticks, format: pc, axis: "share of I's lead lost when the head is removed", mark: .1, markText: "pass mark, 10%",
+        rows: seeds().map(s => ({ label: `Seed ${s}`, points: ["control_new", "cadence_new"].flatMap(k => Object.entries(E.drop[s]).map(([n, d]) => ({
           x: d[k].mean / E.baseline_ld[s], dy: k === "cadence_new" ? -6 : 7, color: k === "cadence_new" ? "cadence" : "other",
           tip: `${n}, ${k === "cadence_new" ? "new V to I" : "other new moves"}\nloses ${range(d[k], num)} of ${num(E.baseline_ld[s])}\npasses ${Object.values(E.checks_passed[s][n]).filter(Boolean).length} of 6 checks` }))) })) });
     },
-    table: E => tableOf(["Model", "Head", "Lost at new V to I", "Lost at other new moves", "Restored by patching", "Checks passed (of 6)"],
-      seeds().flatMap(s => Object.entries(E.drop[s]).map(([n, d]) => [+s + 1, n, range(d.cadence_new, num), range(d.control_new, num), pc(E.patch[s][n].mean), Object.values(E.checks_passed[s][n]).filter(Boolean).length]))),
+    table: E => tableOf(["Seed", "Head", "Lost at new V to I", "Lost at other new moves", "Share of V's effect restored", "Checks passed (of 6)"],
+      seeds().flatMap(s => Object.entries(E.drop[s]).map(([n, d]) => [s, n, range(d.cadence_new, num), range(d.control_new, num), pc(E.restored[s][n].mean), Object.values(E.checks_passed[s][n]).filter(Boolean).length]))),
   },
   {
-    title: "PLACEHOLDER mlp", text: () => "",
+    title: "V to I is a lookup that works without attention",
+    text: E => {
+      const left = seeds().map(s => E.left[s]["all heads"].mean), back = seeds().map(s => E.restored[s]["all MLPs"].mean);
+      return `Swapping V for another chord makes I much less likely. With all attention removed, ${pc(Math.min(...left))} to ${pc(Math.max(...left))} of that effect is still there. Copying back only the MLPs restores ${pc(Math.min(...back))} to ${pc(Math.max(...back))} of it. The best single head restores ${pc(Math.max(...seeds().flatMap(s => heads.map(n => E.restored[s][n].mean))))}.`;
+    },
     legend: [["model", "all attention removed"], ["ink", "all MLPs removed", true]],
     chart(E, width) {
       return dotRows(width, {
-        domain: [-.25, 1.25], ticks: [0, .25, .5, .75, 1, 1.25], format: pc, axis: "share of the score kept at new V to I", mark: .5, markText: "half kept",
-        rows: seeds().map(s => ({ label: `Model ${+s + 1}`, points: [["all heads", "model", -5], ["all MLPs", "ink", 6]].map(([p, color, dy]) => {
-          const d = E.kept[s][p].cadence_new;
-          return { x: d.mean, low: d.low, high: d.high, color, dy, square: color === "ink", tip: `Without ${p === "all heads" ? "any attention" : "any MLP"}\nkeeps ${range(d, pc)}` };
+        domain: [0, 4.5], ticks: [0, 1, 2, 3, 4], format: pc, axis: "share of V's effect that is left", mark: 1, markText: "nothing removed",
+        rows: seeds().map(s => ({ label: `Seed ${s}`, points: [["all heads", "model", -5], ["all MLPs", "ink", 6]].map(([p, color, dy]) => {
+          const d = E.left[s][p];
+          return { x: d.mean, low: d.low, high: d.high, color, dy, square: color === "ink", tip: `Without ${p === "all heads" ? "any attention" : "any MLP"}\n${range(d, pc)} of V's effect is left` };
         }) })) });
     },
-    table: E => tableOf(["Model", "Kept without attention", "Kept without MLPs", "Attention patched back after swapping V", "MLPs patched back"],
-      seeds().map(s => [+s + 1, range(E.kept[s]["all heads"].cadence_new, pc), range(E.kept[s]["all MLPs"].cadence_new, pc), range(E.patch[s]["all heads"], pc), range(E.patch[s]["all MLPs"], pc)])),
+    table: E => tableOf(["Seed", "V's effect (log-odds)", "Left without attention", "Left without MLPs", "Restored by all heads", "Restored by all MLPs"],
+      seeds().map(s => [s, range(E.effect[s], num), range(E.left[s]["all heads"], pc), range(E.left[s]["all MLPs"], pc), range(E.restored[s]["all heads"], pc), range(E.restored[s]["all MLPs"], pc)])),
   },
   {
-    title: "PLACEHOLDER copying", text: () => "",
+    title: "Attention copies what the song did last time",
+    text: E => {
+      const back = seeds().filter(s => E.history[s]).map(s => E.history[s].restored["induction heads"].mean);
+      return `In every seed the four middle-layer heads look up what followed this chord before. Removing them hurts moves the song has already made and helps on new ones. If the earlier endings of V are changed, those four heads account for ${pc(Math.min(...back))} to ${pc(Math.max(...back))} of the damage at the next V to I.`;
+    },
     legend: [["model", "moves heard earlier in the song"], ["other", "moves new to the song"]],
     chart(E, width) {
       const have = seeds().filter(s => E.copy_cost[s]), top = Math.ceil(Math.max(...have.map(s => E.copy_cost[s].repeated.high)) * 2) / 2;
@@ -279,11 +296,11 @@ const CLAIMS = [
       for (let t = low; t <= top; t += top - low > 3 ? 1 : .5) ticks.push(t);
       return dotRows(width, {
         domain: [low, top], ticks, format: num, axis: "log probability lost without the copying heads",
-        rows: have.map(s => ({ label: `Model ${+s + 1}`, points: [["new", "other"], ["repeated", "model"]].map(([k, color]) => ({ x: E.copy_cost[s][k].mean, low: E.copy_cost[s][k].low, high: E.copy_cost[s][k].high, color,
+        rows: have.map(s => ({ label: `Seed ${s}`, points: [["new", "other"], ["repeated", "model"]].map(([k, color]) => ({ x: E.copy_cost[s][k].mean, low: E.copy_cost[s][k].low, high: E.copy_cost[s][k].high, color,
           tip: `Copying heads: ${E.induction[s].join(", ")}\ncost at ${k === "new" ? "new moves" : "moves heard earlier"}: ${range(E.copy_cost[s][k], num)}` })) })) });
     },
-    table: E => tableOf(["Model", "Copying heads", "Cost, moves heard earlier", "Cost, new moves", "Repeated V to I", "after changing earlier endings", "recovered by copying heads"],
-      seeds().filter(s => E.copy_cost[s]).map(s => [+s + 1, E.induction[s].join(", "), range(E.copy_cost[s].repeated, num), range(E.copy_cost[s].new, num), num(E.history[s].clean.mean), num(E.history[s].corrupt.mean), pc(E.history[s].restored["induction heads"].mean)])),
+    table: E => tableOf(["Seed", "Copying heads", "Cost, moves heard earlier", "Cost, new moves", "Repeated V to I", "after changing earlier endings", "recovered by copying heads"],
+      seeds().filter(s => E.copy_cost[s]).map(s => [s, E.induction[s].join(", "), range(E.copy_cost[s].repeated, num), range(E.copy_cost[s].new, num), num(E.history[s].clean.mean), num(E.history[s].corrupt.mean), pc(E.history[s].restored["induction heads"].mean)])),
   },
 ];
 
@@ -299,6 +316,8 @@ document.querySelectorAll(".toggle button").forEach(b => { b.onclick = () => { s
 let lastWidth = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; drawClaims(); } });
 
-state.part = heads[0];
+$("lead").textContent = `I trained a small transformer to predict the next chord in pop songs, then looked for an attention head that detects the V to I cadence. There isn't one. V to I is a lookup from one chord to the next, and attention spends its time copying what the song did before.`;
+$("about").textContent = `Saved outputs of a ${D.model.layers}-layer, ${D.model.layers * D.model.heads}-head transformer (${D.model.parameters.toLocaleString("en-US")} parameters) trained on the McGill Billboard corpus. The songs shown are validation songs, so the model never trained on them, and only their first ${D.songs[0].chords.length} chords are used. The stepper uses seed ${D.model.seed}. L1H0 means layer 1, head 0, counting from zero.`;
+state.part = "L1H0";
 pickSong(0);
 drawClaims();

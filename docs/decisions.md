@@ -106,3 +106,24 @@ runs at a time, two threads each.
 ### 14. Settings chosen by the sweep
 3 layers, 4 heads, width 128, dropout 0.1, rotary positions (424,704 parameters). Ten settings, two seeds each.
 Validation loss decided, and no smaller model came within 0.01. All five final seeds beat every baseline.
+
+### 15. The logit difference was the wrong measure for "is this about V?"
+Swapping V out barely changed it, because the model ranks I above IV, vi and ii after almost any chord. I kept the
+original results and verdicts, wrote H7 with a measure that does react to V, and committed its pass marks before running
+it (experiment 09). The test songs were still locked, so they are a fair check of both.
+Rejected: quietly replacing check E, or reporting H3 as proof of a lookup.
+
+### 16. The H4a pass is reported as probably copying
+The model beats the trigram at telling which Vs resolve, and the pass mark was met. A check added afterwards
+(`first_V_check.py`, validation only) shows no advantage on the first V of a song, so the edge comes from remembering
+where an earlier V went. The verdict stays "passed", and the explanation goes next to it wherever it appears.
+Rejected: running that check on the test songs, since it was not planned before they were opened.
+
+### 17. One source for every number
+`writeup/numbers.py` reads `results/` and names each value. The paper, README and outcome notes are templates filled by
+`make report`, and the dashboard is exported by `make dashboard`. Figures show validation songs, where the work was done;
+the paper's tables put the test numbers next to them.
+
+### 18. The dashboard steps through validation songs
+The model never trained on them, and the test songs stay out of anything browsable. Songs are picked by a rule (most weeks on
+the chart, with a first and a repeated V to I in the first 40 chords, no key change), not by which look best.
