@@ -13,7 +13,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/1.5 Archivo, "Helvetica Neue", Arial, sans-serif; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-header { padding-top: 44px; }
+header.wrap { padding-top: 44px; }
 h1 { font-stretch: 75%; font-weight: 750; font-size: clamp(40px, 7vw, 68px); line-height: 1; margin: 0 0 14px; letter-spacing: -.01em; }
 h2 { font-stretch: 80%; font-weight: 700; font-size: 30px; line-height: 1.1; margin: 48px 0 16px; }
 h3 { font-size: 17px; font-weight: 650; margin: 0 0 8px; }
@@ -86,7 +86,7 @@ details { margin-top: 10px; font-size: 14.5px; } summary { cursor: pointer; colo
 footer { margin: 40px 0 60px; color: var(--soft); font-size: 14.5px; } a { color: inherit; }
 
 @media (max-width: 760px) {
-  .wrap { padding: 0 14px; } header { padding-top: 28px; } h2 { margin-top: 36px; }
+  .wrap { padding: 0 14px; } header.wrap { padding-top: 28px; } h2 { margin-top: 36px; }
   .lead { font-size: 18px; } .panels { grid-template-columns: minmax(0, 1fr); }
   .player, .panel, .claim { padding: 14px; } .where { margin-left: 0; width: 100%; }
   .songs { display: grid; grid-template-columns: 1fr 1fr; }

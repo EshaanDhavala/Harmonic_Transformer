@@ -193,7 +193,7 @@ function dotRows(width, { rows, domain, ticks, format, axis, mark, markText }) {
   const svg = chartSvg(width, h), bottom = top + rows.length * rowH;
   for (const t of ticks) svg.append(shape("line", { x1: X(t), x2: X(t), y1: top, y2: bottom, stroke: t === 0 ? "var(--soft)" : "var(--grid)" }),
     shape("text", { x: X(t), y: bottom + 17, "text-anchor": "middle" }, format(t)));
-  svg.append(shape("text", { x: left, y: bottom + 37 }, axis));
+  svg.append(shape("text", { x: width < 520 ? 0 : left, y: bottom + 37 }, axis));
   if (mark !== undefined) svg.append(shape("line", { x1: X(mark), x2: X(mark), y1: top - 4, y2: bottom, stroke: "var(--ink)", "stroke-width": 1.5, "stroke-dasharray": "4 4" }),
     shape("text", { x: X(mark) + (X(mark) > width * .6 ? -6 : 6), y: 14, "text-anchor": X(mark) > width * .6 ? "end" : "start" }, markText));
   rows.forEach((r, i) => {
@@ -222,3 +222,83 @@ const pc = x => `${(100 * x).toFixed(0)}%`.replace("-", "\u2212");
 const seeds = () => Object.keys(D.evidence.val.baseline_ld);
 
 /* Each claim: a title and a sentence built from the saved numbers, then a chart and a table. */
+const MODELS = { bigram: "bigram", trigram: "trigram", copy: "copy", "trigram + copy": "trigram + copy", "transformer (5 seeds)": "transformer" };
+const SUBSETS = { all: "All chords", "move is new to the song": "New moves", "move heard earlier": "Moves heard earlier" };
+
+const CLAIMS = [
+  {
+    title: "PLACEHOLDER model", text: () => "",
+    legend: [["model", "moves heard earlier in the song"], ["other", "moves new to the song"]],
+    chart(E, width) {
+      return dotRows(width, {
+        domain: [0, 1], ticks: [0, .25, .5, .75, 1], format: pc, axis: "top guess is right",
+        rows: Object.entries(MODELS).map(([k, label]) => ({ label, strong: label === "transformer", points:
+          [["move is new to the song", "other"], ["move heard earlier", "model"]].map(([s, color]) => ({
+            x: E.models[k][s].accuracy, color, tip: `${label}, ${SUBSETS[s].toLowerCase()}\nright ${pc(E.models[k][s].accuracy)} of the time\nperplexity ${E.models[k][s].perplexity}` })) })) });
+    },
+    table: E => tableOf(["Model", ...Object.values(SUBSETS).flatMap(s => [`${s}: accuracy`, "perplexity"])],
+      Object.entries(MODELS).map(([k, label]) => [label, ...Object.keys(SUBSETS).flatMap(s => [pc(E.models[k][s].accuracy), E.models[k][s].perplexity.toFixed(2)])])),
+  },
+  {
+    title: "PLACEHOLDER heads", text: () => "",
+    legend: [["cadence", "one head, at new V to I"], ["other", "the same head, at other new moves"]],
+    chart(E, width) {
+      const all = seeds().flatMap(s => Object.values(E.drop[s]).flatMap(d => [d.cadence_new.mean, d.control_new.mean].map(v => v / E.baseline_ld[s])));
+      const low = Math.min(-.1, Math.floor(10 * Math.min(...all)) / 10), high = Math.max(.2, Math.ceil(10 * Math.max(...all)) / 10);
+      const step = high - low > 1 ? .5 : high - low > .6 ? .2 : .1, ticks = [];
+      for (let t = Math.ceil(low / step) * step; t <= high + 1e-9; t += step) ticks.push(Math.abs(t) < 1e-9 ? 0 : t);
+      return dotRows(width, {
+        domain: [low, high], ticks, format: pc, axis: "share of the score lost when the head is removed", mark: .1, markText: "pass mark, 10%",
+        rows: seeds().map(s => ({ label: `Model ${+s + 1}`, points: ["control_new", "cadence_new"].flatMap(k => Object.entries(E.drop[s]).map(([n, d]) => ({
+          x: d[k].mean / E.baseline_ld[s], dy: k === "cadence_new" ? -6 : 7, color: k === "cadence_new" ? "cadence" : "other",
+          tip: `${n}, ${k === "cadence_new" ? "new V to I" : "other new moves"}\nloses ${range(d[k], num)} of ${num(E.baseline_ld[s])}\npasses ${Object.values(E.checks_passed[s][n]).filter(Boolean).length} of 6 checks` }))) })) });
+    },
+    table: E => tableOf(["Model", "Head", "Lost at new V to I", "Lost at other new moves", "Restored by patching", "Checks passed (of 6)"],
+      seeds().flatMap(s => Object.entries(E.drop[s]).map(([n, d]) => [+s + 1, n, range(d.cadence_new, num), range(d.control_new, num), pc(E.patch[s][n].mean), Object.values(E.checks_passed[s][n]).filter(Boolean).length]))),
+  },
+  {
+    title: "PLACEHOLDER mlp", text: () => "",
+    legend: [["model", "all attention removed"], ["ink", "all MLPs removed", true]],
+    chart(E, width) {
+      return dotRows(width, {
+        domain: [-.25, 1.25], ticks: [0, .25, .5, .75, 1, 1.25], format: pc, axis: "share of the score kept at new V to I", mark: .5, markText: "half kept",
+        rows: seeds().map(s => ({ label: `Model ${+s + 1}`, points: [["all heads", "model", -5], ["all MLPs", "ink", 6]].map(([p, color, dy]) => {
+          const d = E.kept[s][p].cadence_new;
+          return { x: d.mean, low: d.low, high: d.high, color, dy, square: color === "ink", tip: `Without ${p === "all heads" ? "any attention" : "any MLP"}\nkeeps ${range(d, pc)}` };
+        }) })) });
+    },
+    table: E => tableOf(["Model", "Kept without attention", "Kept without MLPs", "Attention patched back after swapping V", "MLPs patched back"],
+      seeds().map(s => [+s + 1, range(E.kept[s]["all heads"].cadence_new, pc), range(E.kept[s]["all MLPs"].cadence_new, pc), range(E.patch[s]["all heads"], pc), range(E.patch[s]["all MLPs"], pc)])),
+  },
+  {
+    title: "PLACEHOLDER copying", text: () => "",
+    legend: [["model", "moves heard earlier in the song"], ["other", "moves new to the song"]],
+    chart(E, width) {
+      const have = seeds().filter(s => E.copy_cost[s]), top = Math.ceil(Math.max(...have.map(s => E.copy_cost[s].repeated.high)) * 2) / 2;
+      const low = Math.min(0, Math.floor(Math.min(...have.map(s => E.copy_cost[s].new.low)) * 2) / 2), ticks = [];
+      for (let t = low; t <= top; t += top - low > 3 ? 1 : .5) ticks.push(t);
+      return dotRows(width, {
+        domain: [low, top], ticks, format: num, axis: "log probability lost without the copying heads",
+        rows: have.map(s => ({ label: `Model ${+s + 1}`, points: [["new", "other"], ["repeated", "model"]].map(([k, color]) => ({ x: E.copy_cost[s][k].mean, low: E.copy_cost[s][k].low, high: E.copy_cost[s][k].high, color,
+          tip: `Copying heads: ${E.induction[s].join(", ")}\ncost at ${k === "new" ? "new moves" : "moves heard earlier"}: ${range(E.copy_cost[s][k], num)}` })) })) });
+    },
+    table: E => tableOf(["Model", "Copying heads", "Cost, moves heard earlier", "Cost, new moves", "Repeated V to I", "after changing earlier endings", "recovered by copying heads"],
+      seeds().filter(s => E.copy_cost[s]).map(s => [+s + 1, E.induction[s].join(", "), range(E.copy_cost[s].repeated, num), range(E.copy_cost[s].new, num), num(E.history[s].clean.mean), num(E.history[s].corrupt.mean), pc(E.history[s].restored["induction heads"].mean)])),
+  },
+];
+
+function drawClaims() {
+  const E = D.evidence[state.split], open = [...document.querySelectorAll("#claims details")].map(d => d.open);
+  $("claims").replaceChildren(...CLAIMS.map(c => el("article", { className: "claim" }, el("h3", { textContent: c.title }), el("p", { textContent: c.text(E) }), legend(c.legend), el("div", { className: "chart" }), c.table(E))));
+  document.querySelectorAll("#claims .chart").forEach((box, i) => box.append(CLAIMS[i].chart(E, Math.max(300, box.clientWidth))));
+  document.querySelectorAll("#claims details").forEach((d, i) => { d.open = !!open[i]; });
+  $("split-note").textContent = state.split === "val" ? "Songs used to choose settings and develop the tests." : "Songs kept locked until everything was fixed, then used once.";
+  document.querySelectorAll(".toggle button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.split === state.split)));
+}
+document.querySelectorAll(".toggle button").forEach(b => { b.onclick = () => { state.split = b.dataset.split; drawClaims(); }; });
+let lastWidth = innerWidth;
+addEventListener("resize", () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; drawClaims(); } });
+
+state.part = heads[0];
+pickSong(0);
+drawClaims();
