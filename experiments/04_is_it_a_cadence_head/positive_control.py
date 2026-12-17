@@ -40,26 +40,35 @@ def plant(model, strength: float):
     return planted
 
 
-def main():
+def planted_model(size: float):
+    """Seed 0 with a head planted just strongly enough to add `size` to the LD at new cadences.
+
+    Returns the model, the planted head's name and the LD it actually added."""
     base, ev = common.model(0), common.events("val")
     cadence = ev.sets()["cadence_new"]
-    start = ev.logit_difference(ev.logits(base))[cadence].mean()
-    gain = lambda k: ev.logit_difference(ev.logits(plant(base, k)))[cadence].mean() - start
+    ld = lambda model: ev.logit_difference(ev.logits(model))[cadence].mean()
+    start, low, high = ld(base), 0.0, 200.0
+    for _ in range(14):                                    # bisection on the strength
+        mid = (low + high) / 2
+        low, high = (mid, high) if ld(plant(base, mid)) - start < size else (low, mid)
+    model = plant(base, high)
+    return model, f"L{base.cfg.n_layers - 1}H{HEAD}", float(ld(model) - start)
+
+
+def main():
+    ev = common.events("val")
+    cadence = ev.sets()["cadence_new"]
+    start = ev.logit_difference(ev.logits(common.model(0)))[cadence].mean()
     ablate, patch = common.experiment("02_head_ablation"), common.experiment("03_patching")
     check = common.experiment("04_is_it_a_cadence_head").check_heads
-    name = f"L{base.cfg.n_layers - 1}H{HEAD}"
-    out = {"planted_head": name, "baseline_LD": float(start), "sizes": {}}
+    out = {"baseline_LD": float(start), "sizes": {}}
     for size in SIZES:
-        low, high = 0.0, 200.0                             # find the strength that adds `size` logits
-        for _ in range(14):
-            mid = (low + high) / 2
-            low, high = (mid, high) if gain(mid) < size else (low, mid)
-        model = plant(base, high)
+        model, name, added = planted_model(size)
         verdict = check(ablate.ablate_everything(model, mean_outputs(model, common.songs("train")), ev),
                         patch.patch_everything(model, ev))
-        out["sizes"][str(size)] = {"added_LD": float(gain(high)), "found": verdict["cadence_heads"],
-                                   "planted_row": verdict["heads"][name]}
+        out["sizes"][str(size)] = {"added_LD": added, "found": verdict["cadence_heads"], "planted_row": verdict["heads"][name]}
         print(size, out["sizes"][str(size)])
+    out["planted_head"] = name
     out["passed"] = all(out["sizes"][str(s)]["found"] == [name] for s in SIZES if s >= 1.0)
     common.save("04_positive_control", "val", out)
     print("positive control passed:", out["passed"])

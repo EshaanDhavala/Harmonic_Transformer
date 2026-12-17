@@ -1,0 +1,870 @@
+{
+ "split": "val",
+ "seeds": {
+  "0": {
+   "heads": {
+    "L0H0": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.021654911275105083,
+     "restored": -0.034732405096292496
+    },
+    "L0H1": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": true,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 1,
+     "cadence_head": false,
+     "drop_share": -0.005523216133255419,
+     "restored": -0.008918395265936852
+    },
+    "L0H2": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": 0.009239361165798843,
+     "restored": 0.1235104352235794
+    },
+    "L0H3": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.0071245352350141015,
+     "restored": 0.003620881587266922
+    },
+    "L1H0": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.050804308028913656,
+     "restored": -0.08884543925523758
+    },
+    "L1H1": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.07616711876065456,
+     "restored": -0.1962423473596573
+    },
+    "L1H2": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.04476026235158993,
+     "restored": -0.11078806966543198
+    },
+    "L1H3": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.044230637571626076,
+     "restored": -0.2743881046772003
+    },
+    "L2H0": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 1,
+     "cadence_head": false,
+     "drop_share": 0.015022034391662938,
+     "restored": -0.12112594395875931
+    },
+    "L2H1": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": 0.007602441269470882,
+     "restored": -0.20769353210926056
+    },
+    "L2H2": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": true,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 1,
+     "cadence_head": false,
+     "drop_share": -0.0027693391391517743,
+     "restored": -0.6176365613937378
+    },
+    "L2H3": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": 0.028479546476774434,
+     "restored": 0.011004684492945671
+    }
+   },
+   "cadence_heads": []
+  },
+  "1": {
+   "heads": {
+    "L0H0": {
+     "checks": {
+      "A_needed": true,
+      "B_zero_agrees": true,
+      "C_beats_control": false,
+      "D_beats_random": true,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 3,
+     "cadence_head": false,
+     "drop_share": 0.1301857316054938,
+     "restored": 3.155991554260254
+    },
+    "L0H1": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 1,
+     "cadence_head": false,
+     "drop_share": -0.007962699377467145,
+     "restored": 0.22958917915821075
+    },
+    "L0H2": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 1,
+     "cadence_head": false,
+     "drop_share": 0.0024499250378986113,
+     "restored": -0.03226761519908905
+    },
+    "L0H3": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.024590123101492608,
+     "restored": -0.3830373287200928
+    },
+    "L1H0": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": true
+     },
+     "passed": 2,
+     "cadence_head": false,
+     "drop_share": 0.04018896844210141,
+     "restored": 0.18879330158233643
+    },
+    "L1H1": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 1,
+     "cadence_head": false,
+     "drop_share": 0.03872292557135879,
+     "restored": -6.656584739685059
+    },
+    "L1H2": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": true
+     },
+     "passed": 2,
+     "cadence_head": false,
+     "drop_share": 0.010490568510102603,
+     "restored": -0.8127997517585754
+    },
+    "L1H3": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": true,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 1,
+     "cadence_head": false,
+     "drop_share": -0.027214518449349117,
+     "restored": -4.841894626617432
+    },
+    "L2H0": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.020593222247673133,
+     "restored": -2.463608980178833
+    },
+    "L2H1": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": 0.00898883567338288,
+     "restored": -1.8176196813583374
+    },
+    "L2H2": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": true,
+      "C_beats_control": true,
+      "D_beats_random": true,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 3,
+     "cadence_head": false,
+     "drop_share": 0.054294289006590876,
+     "restored": 2.631992816925049
+    },
+    "L2H3": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": true,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 1,
+     "cadence_head": false,
+     "drop_share": 0.015350836918905248,
+     "restored": 0.5311633348464966
+    }
+   },
+   "cadence_heads": []
+  },
+  "2": {
+   "heads": {
+    "L0H0": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": true,
+      "C_beats_control": true,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": true
+     },
+     "passed": 3,
+     "cadence_head": false,
+     "drop_share": 0.027984656592926153,
+     "restored": -0.0652957633137703
+    },
+    "L0H1": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 1,
+     "cadence_head": false,
+     "drop_share": 0.014251365002658955,
+     "restored": -0.004409077111631632
+    },
+    "L0H2": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": true,
+      "E_patching": false,
+      "F_beats_plagal": true
+     },
+     "passed": 3,
+     "cadence_head": false,
+     "drop_share": 0.04117263216564789,
+     "restored": 0.13523690402507782
+    },
+    "L0H3": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": 0.019234482357356336,
+     "restored": 0.025514110922813416
+    },
+    "L1H0": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.007086583537763528,
+     "restored": -0.04360276460647583
+    },
+    "L1H1": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.0790986439177836,
+     "restored": -0.17913375794887543
+    },
+    "L1H2": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": 0.0057645538430858055,
+     "restored": -0.18670931458473206
+    },
+    "L1H3": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.037235423631722456,
+     "restored": -0.08814574033021927
+    },
+    "L2H0": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": 0.009071487935987532,
+     "restored": -0.2827296257019043
+    },
+    "L2H1": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": true,
+      "C_beats_control": true,
+      "D_beats_random": true,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 3,
+     "cadence_head": false,
+     "drop_share": 0.048253311964431174,
+     "restored": 0.08157629519701004
+    },
+    "L2H2": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": 0.0321650369777109,
+     "restored": -0.06946122646331787
+    },
+    "L2H3": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.003840798590132314,
+     "restored": 0.04082462936639786
+    }
+   },
+   "cadence_heads": []
+  },
+  "3": {
+   "heads": {
+    "L0H0": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.008233417334736105,
+     "restored": -0.16964603960514069
+    },
+    "L0H1": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.01830039148912134,
+     "restored": 0.012981605716049671
+    },
+    "L0H2": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": true
+     },
+     "passed": 2,
+     "cadence_head": false,
+     "drop_share": 0.0404667421061512,
+     "restored": 0.0003750066680368036
+    },
+    "L0H3": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": 0.025772610927127126,
+     "restored": -0.10368406772613525
+    },
+    "L1H0": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.03685340223884005,
+     "restored": -0.02417166531085968
+    },
+    "L1H1": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": true
+     },
+     "passed": 2,
+     "cadence_head": false,
+     "drop_share": -0.006133119931292519,
+     "restored": -0.11282440274953842
+    },
+    "L1H2": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.0337432617409016,
+     "restored": -0.004265372641384602
+    },
+    "L1H3": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": true
+     },
+     "passed": 2,
+     "cadence_head": false,
+     "drop_share": -0.012736464178701778,
+     "restored": -0.06461174041032791
+    },
+    "L2H0": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.03006340080456837,
+     "restored": -0.15504959225654602
+    },
+    "L2H1": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": true,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 2,
+     "cadence_head": false,
+     "drop_share": 0.051728511212609324,
+     "restored": -0.051955368369817734
+    },
+    "L2H2": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": true,
+      "C_beats_control": true,
+      "D_beats_random": true,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 3,
+     "cadence_head": false,
+     "drop_share": 0.02678790131259746,
+     "restored": -0.10861876606941223
+    },
+    "L2H3": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 1,
+     "cadence_head": false,
+     "drop_share": 0.03342023710262218,
+     "restored": 0.02509717084467411
+    }
+   },
+   "cadence_heads": []
+  },
+  "4": {
+   "heads": {
+    "L0H0": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": true,
+      "F_beats_plagal": false
+     },
+     "passed": 1,
+     "cadence_head": false,
+     "drop_share": 0.02258752262840035,
+     "restored": 0.2634374797344208
+    },
+    "L0H1": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": 0.002078523769872747,
+     "restored": 0.00329057895578444
+    },
+    "L0H2": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": 0.021223311236174547,
+     "restored": 0.0011353668523952365
+    },
+    "L0H3": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": 0.005681598014515294,
+     "restored": 0.01088805217295885
+    },
+    "L1H0": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": true,
+      "E_patching": false,
+      "F_beats_plagal": true
+     },
+     "passed": 3,
+     "cadence_head": false,
+     "drop_share": 0.05213517362164175,
+     "restored": 0.1148434430360794
+    },
+    "L1H1": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.026603432462925444,
+     "restored": -0.020279936492443085
+    },
+    "L1H2": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": true
+     },
+     "passed": 2,
+     "cadence_head": false,
+     "drop_share": -0.006841096436384753,
+     "restored": -0.03253042325377464
+    },
+    "L1H3": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.04725239367611997,
+     "restored": -0.01877434179186821
+    },
+    "L2H0": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": -0.017665908295212265,
+     "restored": -0.05014176294207573
+    },
+    "L2H1": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": false,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 0,
+     "cadence_head": false,
+     "drop_share": 0.009501604974213913,
+     "restored": -0.009808779694139957
+    },
+    "L2H2": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": false,
+      "C_beats_control": true,
+      "D_beats_random": false,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 1,
+     "cadence_head": false,
+     "drop_share": 0.014301049545321395,
+     "restored": 0.02273418940603733
+    },
+    "L2H3": {
+     "checks": {
+      "A_needed": false,
+      "B_zero_agrees": true,
+      "C_beats_control": true,
+      "D_beats_random": true,
+      "E_patching": false,
+      "F_beats_plagal": false
+     },
+     "passed": 3,
+     "cadence_head": false,
+     "drop_share": 0.07282765992827141,
+     "restored": 0.061406247317790985
+    }
+   },
+   "cadence_heads": []
+  }
+ }
+}

@@ -153,3 +153,16 @@ def test_ratio_and_compare():
     assert stats.ratio(np.full(50, 1.0), np.full(50, 4.0), songs)["mean"] == 0.25
     d = stats.compare(np.full(50, 3.0), songs, np.full(50, 1.0), songs)
     assert d["mean"] == d["low"] == d["high"] == 2.0
+
+
+def test_degree_score_is_the_log_odds_by_hand():
+    from src.data.tokenizer import NAME_TO_ID, VOCAB_SIZE, split_token
+    from src.interp.pairs import DegreePairs
+    logits = torch.randn(1, 3, VOCAB_SIZE, generator=torch.Generator().manual_seed(0))
+    V, II, I = (NAME_TO_ID[n] for n in ("V", "II", "I"))
+    got = DegreePairs.measure(logits, torch.tensor([2]), torch.tensor([I]), torch.tensor([[V, II]]))[0]
+    p = logits[0, 2].softmax(-1)
+    degree = lambda t: (split_token(t) or (None,))[0]
+    top = sum(p[t] for t in range(2, VOCAB_SIZE) if degree(t) == 0)
+    rest = sum(p[t] for t in range(2, VOCAB_SIZE) if degree(t) not in (0, 2, 7))
+    assert got == pytest.approx(float(torch.log(top / rest)), abs=1e-5)

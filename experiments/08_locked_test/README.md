@@ -2,7 +2,7 @@
 
 **Tests:** H6 in [docs/hypotheses.md](../../docs/hypotheses.md)
 
-**Method.** Run 01 to 07 unchanged, once, on the locked test songs and compare every verdict with validation. The script refuses to run again without `--again`.
+**Method.** Run 01 to 07 and 09 unchanged, once, on the locked test songs and compare every verdict with validation. The script refuses to run again without `--again`.
 
 **Pass mark (set before running).** Every claim gets the same verdict as on validation. Any that does not is reported as not confirmed.
 
@@ -10,4 +10,6 @@
 
 ## Outcome
 
+<!-- outcome -->
 Not run yet.
+<!-- /outcome -->

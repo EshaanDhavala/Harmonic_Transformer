@@ -6,7 +6,7 @@ import numpy as np
 import torch
 
 from src.data.dataset import collate
-from src.data.tokenizer import split_token
+from src.data.tokenizer import BOS, VOCAB_SIZE, split_token
 from src.interp.components import patch_from
 from src.interp.events import Events, Followers
 from src.interp.hooks import run, run_with_cache
@@ -66,12 +66,12 @@ class Pairs:
         final = logits[rows, last]
         return (final[rows, target] - final[rows[:, None], rivals].mean(1)).numpy()
 
-    def gap(self, model) -> tuple[np.ndarray, np.ndarray]:
-        """LD on the clean and on the corrupted inputs."""
+    def gap(self, model, fns: dict | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """The measure on the clean and on the corrupted inputs, optionally with parts ablated in both."""
         a, b = [], []
         for x, z, *rest in self.batches:
-            a.append(self.measure(run(model, x), *rest))
-            b.append(self.measure(run(model, z), *rest))
+            a.append(self.measure(run(model, x, fns), *rest))
+            b.append(self.measure(run(model, z, fns), *rest))
         return np.concatenate(a), np.concatenate(b)
 
     def patched(self, model, components, direction: str = "denoise") -> np.ndarray:
@@ -88,6 +88,32 @@ class Pairs:
             where[torch.arange(len(last)), last] = True
             out.append(self.measure(run(model, into, patch_from(components, cache, where)), last, target, rivals))
         return np.concatenate(out)
+
+
+class DegreePairs(Pairs):
+    """Same pairs, but measured by the log-odds of the target's scale degree.
+
+    The comparison is with every other chord except those on the degrees of the original and the
+    swapped-in chord: no chord follows itself in this data, which alone would create a gap.
+    """
+
+    DEGREE = torch.tensor([(split_token(t) or (-1,))[0] for t in range(VOCAB_SIZE)])
+
+    def __init__(self, ev: Events, chosen: np.ndarray, edit, batch_size: int = 64):
+        super().__init__(ev, chosen, edit, batch_size)
+        for k, (x, z, last, target, _) in enumerate(self.batches):
+            rows = torch.arange(len(last))
+            self.batches[k] = (x, z, last, target, torch.stack([x[rows, last], z[rows, last]], 1))
+
+    @staticmethod
+    def measure(logits, last, target, swapped) -> np.ndarray:
+        """swapped: (pairs, 2) the original and the swapped-in chord."""
+        final, degree = logits[torch.arange(len(last)), last], DegreePairs.DEGREE
+        wanted = degree[None] == degree[target][:, None]
+        ignored = (degree[None, None] == degree[swapped][:, :, None]).any(1)
+        ignored |= torch.arange(VOCAB_SIZE)[None] <= BOS                   # never a real next chord
+        total = lambda mask: final.masked_fill(~mask, float("-inf")).logsumexp(1)
+        return (total(wanted) - total(~wanted & ~ignored)).numpy()
 
 
 def swap_current(ev: Events, followers: Followers):

@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from experiments import common                                                # noqa: E402
 
 STEPS = ("01_model_vs_baselines", "02_head_ablation", "03_patching", "04_is_it_a_cadence_head",
-         "05_other_seeds", "06_is_it_just_a_bigram", "07_what_attention_does")
+         "05_other_seeds", "06_is_it_just_a_bigram", "07_what_attention_does", "09_does_it_use_the_V")
 
 
 def verdicts(split: str) -> dict:
@@ -17,7 +17,7 @@ def verdicts(split: str) -> dict:
     out = {"H0 beats bigram and trigram": common.load("01_model_vs_baselines", split)["H0"]["passed"],
            "H1 seed 0 has a cadence head": bool(per_seed["0"]["cadence_heads"]),
            "H2 other seeds agree": common.load("05_other_seeds", split)["passed"]}
-    for name in ("06_is_it_just_a_bigram", "07_what_attention_does"):
+    for name in ("06_is_it_just_a_bigram", "07_what_attention_does", "09_does_it_use_the_V"):
         out.update({h: v["passed"] for h, v in common.load(name, split)["verdict"].items()})
     return out
 

@@ -70,9 +70,11 @@ def load(name: str, split: str = "val") -> dict:
     return json.loads(result_path(name, split).read_text())
 
 
-def experiment(folder: str):
-    """Import experiments/<folder>/run.py (folder names start with a digit, so no normal import)."""
-    spec = importlib.util.spec_from_file_location(f"exp_{folder}", ROOT / "experiments" / folder / "run.py")
+def experiment(path: str):
+    """Import experiments/<path> (folder names start with a digit, so no normal import). Default file: run.py."""
+    file = ROOT / "experiments" / path
+    file = file if file.suffix == ".py" else file / "run.py"
+    spec = importlib.util.spec_from_file_location(f"exp_{file.parent.name}_{file.stem}", file)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
