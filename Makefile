@@ -28,6 +28,7 @@ experiments:
 	$(PY) experiments/06_is_it_just_a_bigram/run.py
 	$(PY) experiments/07_what_attention_does/run.py
 	$(PY) experiments/09_does_it_use_the_V/run.py
+	$(PY) experiments/06_is_it_just_a_bigram/first_V_check.py
 
 # the locked songs were used once; --again only recomputes those same saved numbers
 test-songs:
