@@ -33,7 +33,7 @@ class Config:
     dropout: float = 0.1
     position: str = "rotary"      # "rotary" or "sinusoidal"
     max_len: int = 512
-    embed_std: float = 0.2        # starting size of the token vectors; 0.02 stops copying from forming
+    embed_std: float = 0.2        # starting size of the token vectors; with 0.02 copying forms much later
 
     def to_dict(self):
         return asdict(self)

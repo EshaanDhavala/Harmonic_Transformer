@@ -6,7 +6,7 @@ Stage 1 tries layers x width (2 seeds each, kept apart from the final seeds). St
 at a time on the winner: dropout, share of transposed songs, sinusoidal positions. The lowest mean
 validation loss wins, except that a smaller model is preferred if it is within 0.01 of the best, because
 every head gets examined later. Stage 3 trains seeds 0-4 with the chosen settings. Stage 4 takes the two
-parts of the training recipe away again, to show that both are needed.
+parts of the training recipe away again, to see which one matters.
 """
 
 from __future__ import annotations
@@ -80,12 +80,16 @@ def main():
         seed = SWEEP_SEEDS[0]
         cases = {"small embeddings, no transposed songs": {"embed_std": 0.02, "share_transposed": 0.0},
                  "small embeddings": {"embed_std": 0.02}, "no transposed songs": {"share_transposed": 0.0}}
+        # the first epoch below 1.5 is when copying has formed; no model without it has got there
+        onset = lambda r: next((h["epoch"] for h in r["history"] if h["val_loss"] < 1.5), None)
         without = pool.map(job, [(f"recipe_{i}", {**chosen, **change}, seed)
                                  for i, change in enumerate(cases.values())], chunksize=1)
     (ROOT / "results/training.json").write_text(json.dumps({
         "chosen": chosen, "sweep": rows, "tolerance": TOLERANCE, "final": [brief(r) for r in finals],
         "recipe": {"full recipe": next(r["val_loss"][0] for r in rows if r["settings"] == chosen),
-                   **{name: r["val_loss"] for name, r in zip(cases, without)}}}, indent=1))
+                   **{name: r["val_loss"] for name, r in zip(cases, without)}},
+        "recipe_epoch_below_1.5": {"full recipe": onset(train(f"{tag(chosen)}_s{seed}", None, seed)),
+                                   **{name: onset(r) for name, r in zip(cases, without)}}}, indent=1))
 
 
 if __name__ == "__main__":

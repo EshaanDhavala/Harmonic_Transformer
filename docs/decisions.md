@@ -78,17 +78,21 @@ far behind the trigram + copy baseline (1.27), and none of the models examined h
 Three checks located the problem, all on training and validation songs and all before any hypothesis was tested:
 - The baselines were recomputed independently and do not see the future.
 - The same model code learns near-perfect copying from random chords played twice, so it has no bug.
-- Two things stop copying from forming on the real songs. 518 songs are memorised before copying is
-  learned, and token vectors that start at GPT-2's size (0.02) are drowned out by what later layers write.
+- On the real songs, memorising the 518 training songs comes first and copying never forms.
 
 Two changes, both kept:
-- Token vectors start at 0.2. The small size is meant for models that share input and output vectors.
 - In each epoch 90% of training songs are transposed by a random interval. A learned vector is added to
   every chord of a transposed song, so the model can tell it is out of its key. Real songs get no such
   vector, so the model we analyse has no extra part and no chord has to look elsewhere to find this out.
+- Token vectors start at 0.2 instead of GPT-2's 0.02, which is meant for models that share input and output
+  vectors.
 
-Training went from 60 to 300 epochs because copying forms late. Taking either change away again is part of
-the sweep (`recipe` in `results/training.json`).
+**Corrected after the sweep.** I first wrote that both changes were needed, from short probes with two-layer
+models. The sweep takes each one away again (one run each, `recipe` in `results/training.json`). Without
+transposed songs the loss stays near 2.0. Without the larger vectors it ends just as low (1.08), but copying
+appears at epoch 117 instead of 62. So the transposed songs are the fix and the larger vectors only speed it up.
+
+Training went from 60 to 300 epochs because copying forms late.
 Rejected: a special start marker for transposed songs (every chord would then need attention to know
 whether the key is real, which would bias the cadence test towards attention); artificial repeated
 sequences (that would plant the copying we want to ask about).
@@ -98,3 +102,7 @@ being special than a model trained on real keys alone. `docs/hypotheses.md` was 
 ### 13. Training on the CPU
 The models are small enough, and a rerun with the same number of threads gives the same numbers. Three
 runs at a time, two threads each.
+
+### 14. Settings chosen by the sweep
+3 layers, 4 heads, width 128, dropout 0.1, rotary positions (424,704 parameters). Ten settings, two seeds each.
+Validation loss decided, and no smaller model came within 0.01. All five final seeds beat every baseline.
