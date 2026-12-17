@@ -75,3 +75,31 @@ Two ways to fail to reduce to the bigram, tested separately:
 ## H6. Final confirmation on the locked test songs (experiment 08)
 Run once, with code and choices frozen. **Pass:** every claim the write-up makes from validation gets the
 same verdict on the test songs. Any that does not is reported as not confirmed.
+
+---
+
+## H7. Added after seeing the validation results of H0 to H5, before opening the test songs
+
+**Why it was added.** Check E of H1 did not work as intended. Swapping V for another chord barely lowered LD
+(for seed 1 from 2.83 to 2.80), so there was almost no gap for any head to restore. The reason is the
+measure: LD compares I with IV, vi and ii, and the model ranks I above those three after nearly any chord. So
+LD at V to I is mostly "I is common", E could hardly be passed, and H3 passing says little about V. The results
+and verdicts above stay as they are. This test asks the same questions about V's own effect.
+
+**Measure.** Score = log-odds that the next chord is on the target's scale degree (here I), against every other
+chord except those on V's degree and on the swapped-in chord's degree. Those two are left out because a chord
+never follows itself in this data, which would create a gap that has nothing to do with cadences.
+**V effect** = score with V as the last chord minus score with the swapped chord, same song, same pairs as in 03.
+
+- **H7a. The model uses V.** The V effect is at least 0.5 with its whole interval above zero, in at least 4 of 5
+  seeds. If this fails, the model hardly reacts to V at new cadences, and H7b and H7c are not interpreted.
+- **H7b. One head carries it.** A head counts if (i) patching its clean output into the swapped run restores at
+  least 20% of the V effect, lower end above 10%; (ii) mean-ablating it in both runs shrinks the V effect by at
+  least 10%, Holm-adjusted p < 0.05 over all heads; (iii) patching it restores more, in log-odds, than the same at
+  control_new moves, interval of the difference above zero. **Pass:** such a head in at least 4 of 5 seeds.
+- **H7c. The V effect does not need attention.** With every head mean-ablated in both runs, at least 50% of the V
+  effect is left, lower end of the interval above 50%, in at least 4 of 5 seeds. The same with every MLP
+  ablated is reported next to it.
+- **Positive control.** The head planted at 1 logit in seed 0 is named by H7b, and no other.
+
+My guess before running: H7a passes, H7b fails, H7c passes.
