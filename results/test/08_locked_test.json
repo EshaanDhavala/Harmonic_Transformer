@@ -1,0 +1,65 @@
+{
+ "claims": {
+  "H0 beats bigram and trigram": {
+   "validation": true,
+   "test": true,
+   "same": true
+  },
+  "H1 seed 0 has a cadence head": {
+   "validation": false,
+   "test": false,
+   "same": true
+  },
+  "H2 other seeds agree": {
+   "validation": true,
+   "test": true,
+   "same": true
+  },
+  "H3": {
+   "validation": true,
+   "test": true,
+   "same": true
+  },
+  "H4a": {
+   "validation": true,
+   "test": true,
+   "same": true
+  },
+  "H4b": {
+   "validation": false,
+   "test": false,
+   "same": true
+  },
+  "H5a": {
+   "validation": true,
+   "test": true,
+   "same": true
+  },
+  "H5b": {
+   "validation": true,
+   "test": true,
+   "same": true
+  },
+  "H5c": {
+   "validation": true,
+   "test": true,
+   "same": true
+  },
+  "H7a": {
+   "validation": true,
+   "test": true,
+   "same": true
+  },
+  "H7b": {
+   "validation": false,
+   "test": false,
+   "same": true
+  },
+  "H7c": {
+   "validation": true,
+   "test": true,
+   "same": true
+  }
+ },
+ "all_same": true
+}
