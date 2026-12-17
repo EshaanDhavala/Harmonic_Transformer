@@ -81,6 +81,8 @@ def split_numbers(split: str) -> dict:
     v["n_pairs"] = patching["0"]["cadence_new"]["pairs"]
     v["pair_clean_range"] = span([r["cadence_new"]["clean"]["mean"] for r in patching.values()], f)
     v["pair_corrupt_range"] = span([r["cadence_new"]["corrupt"]["mean"] for r in patching.values()], f)
+    v["pair_share_lost_range"] = span([1 - r["cadence_new"]["corrupt"]["mean"] / r["cadence_new"]["clean"]["mean"]
+                                      for r in patching.values()], pct)
     for part, key in (("all heads", "heads"), ("all MLPs", "mlps")):
         for way in ("denoise", "noise"):
             v[f"patch_{key}_{way}_range"] = span([r["cadence_new"][way][part]["mean"] for r in patching.values()], pct)

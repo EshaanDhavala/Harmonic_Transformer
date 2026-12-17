@@ -53,8 +53,8 @@ any MLP {{V_kept_no_mlps_range}}. The test songs gave the same verdicts, with an
 other new moves, so it is not about cadences.
 
 ## 03
-**Not informative, and that was a flaw in the measure.** Swapping V moves the logit difference only from {{pair_clean_range}} to
-{{pair_corrupt_range}}, so there is almost nothing to restore and the shares are unstable. [Experiment 09](../09_does_it_use_the_V/README.md)
+**Not informative, and that was a flaw in the measure.** Swapping V takes away only {{pair_share_lost_range}} of the logit
+difference, depending on the seed, so there is little to restore and the shares are unstable. [Experiment 09](../09_does_it_use_the_V/README.md)
 repeats the question with a measure that does react to V.
 
 ## 04

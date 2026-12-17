@@ -95,8 +95,8 @@ On the test songs the largest cost was {{t_max_drop}}.
 
 ### My first measure was mostly about I, not V
 
-Swapping V for another chord hardly moved the logit difference: {{pair_clean_range}} before, {{pair_corrupt_range}} after. The model
-ranks I above IV, vi and ii after almost any chord, because I is so common. That left check E with almost nothing to restore, and it
+Swapping V for another chord took away only {{pair_share_lost_range}} of the logit difference, depending on the seed. The model
+ranks I above IV, vi and ii after almost any chord, because I is so common. That left check E with little to restore, in some models almost nothing, and it
 means that the logit difference "surviving" without attention says little about V.
 
 So I added a second test after seeing the validation results and before opening the test songs, with its own pass marks. It uses the
@@ -184,6 +184,8 @@ H5a uses random chords, so its test column is not new evidence. The full wording
 - **Small samples.** There are {{n_cadence_new}} and {{t_n_cadence_new}} new V to I moves, one per song. A head that adds less than about
   {{smallest_found}} logits could be missed. Several heads together could also share the work in a way that one-at-a-time tests do not show,
   though removing all of them at once did not weaken the effect.
+- **The swapped-in chord is always new to the song** and usually rarer than V, so that nothing can be copied from it. Part of the V effect may
+  be the model reacting to an unfamiliar chord and not to the loss of V.
 - **The second test was designed after seeing validation results.** Only its test-song numbers are a clean confirmation.
 
 ## 7. Reproducing this
